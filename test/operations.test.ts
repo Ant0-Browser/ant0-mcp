@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { daemonClient, requestTimeoutMs } from "../src/daemon.js";
 import { saveCredentialFile } from "../src/credential-file.js";
-import { ID, SECRET, entry, mockDaemon, runResult, sdkClient } from "./helpers.js";
+import { ID, SECRET, entry, mockDaemon, payload, runResult, sdkClient } from "./helpers.js";
 import { operateScopes, readScopes } from "../src/key-contract.js";
 import { privateTestDirectory, readyFile } from "./key-helpers.js";
 
@@ -16,7 +16,8 @@ afterEach(async () => {
 async function body(req: NodeJS.ReadableStream): Promise<Record<string, unknown>> {
   const chunks: Buffer[] = [];
   for await (const chunk of req) chunks.push(Buffer.from(chunk));
-  return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+  const text = Buffer.concat(chunks).toString("utf8");
+  return text === "" ? {} : JSON.parse(text);
 }
 
 describe("operational MCP tools", () => {
@@ -51,6 +52,102 @@ describe("operational MCP tools", () => {
       ["POST", `/v1/profiles/${ID}/stop`],
     ]);
     expect(bodies).toEqual([{ timeout_s: 12, conflict_profile_id: OTHER_ID }, { force: true }]);
+  });
+
+  it("passes a profile name through the path and forwards headless only when set", async () => {
+    const bodies: Record<string, unknown>[] = [];
+    const daemon = await mockDaemon(async (req, res) => {
+      bodies.push(await body(req));
+      res.setHeader("content-type", "application/json");
+      if (req.url!.endsWith("/stop")) {
+        res.writeHead(204);
+        return void res.end();
+      }
+      if (req.method === "GET")
+        return void res.end(JSON.stringify(payload(`/v1/inventory/profiles/${ID}`)));
+      res.end(JSON.stringify(runResult));
+    });
+    cleanups.push(daemon.close);
+    const sdk = await sdkClient(daemon.home);
+    cleanups.push(sdk.close);
+    const run = await sdk.client.callTool({
+      name: "ant0_profile_run",
+      arguments: { id: "Work / 1", headless: true },
+    });
+    expect(run.isError).not.toBe(true);
+    expect(run.structuredContent).toEqual(runResult);
+    await sdk.client.callTool({ name: "ant0_profile_run", arguments: { id: "Work / 1" } });
+    await sdk.client.callTool({ name: "ant0_profile_stop", arguments: { id: "Work / 1" } });
+    const status = await sdk.client.callTool({
+      name: "ant0_profile_status",
+      arguments: { id: "Work / 1" },
+    });
+    expect(status.isError).not.toBe(true);
+    expect(daemon.requests.map(({ method, url }) => [method, url])).toEqual([
+      ["POST", "/v1/profiles/Work%20%2F%201/run"],
+      ["POST", "/v1/profiles/Work%20%2F%201/run"],
+      ["POST", "/v1/profiles/Work%20%2F%201/stop"],
+      ["GET", "/v1/inventory/profiles/Work%20%2F%201"],
+    ]);
+    expect(bodies.slice(0, 2)).toEqual([{ headless: true }, {}]);
+  });
+
+  it("still refuses a UUID run whose requested id differs", async () => {
+    const daemon = await mockDaemon(async (req, res) => {
+      await body(req);
+      res.end(JSON.stringify({ ...runResult, requested_profile_id: OTHER_ID, redirected: true }));
+    });
+    cleanups.push(daemon.close);
+    const sdk = await sdkClient(daemon.home);
+    cleanups.push(sdk.close);
+    const result = await sdk.client.callTool({ name: "ant0_profile_run", arguments: { id: ID } });
+    expect(result.structuredContent).toMatchObject({ error: "mcp.response" });
+  });
+
+  it.each(["ant0_profile_run", "ant0_profile_stop", "ant0_profile_status"])(
+    "maps 409 profile.ambiguous_name on %s to a fixed failure with no ids",
+    async (name) => {
+      const daemon = await mockDaemon(async (req, res) => {
+        await body(req);
+        res.writeHead(409, { "content-type": "application/json" });
+        res.end(
+          JSON.stringify({
+            error: "profile.ambiguous_name",
+            message: `2 profiles are named "Dup"; use the id`,
+            details: { ids: [ID, OTHER_ID] },
+          }),
+        );
+      });
+      cleanups.push(daemon.close);
+      const sdk = await sdkClient(daemon.home);
+      cleanups.push(sdk.close);
+      const result = await sdk.client.callTool({ name, arguments: { id: "Dup" } });
+      expect(result.isError).toBe(true);
+      expect(result.structuredContent).toEqual({
+        error: "mcp.ambiguous_name",
+        message: "Several profiles have that name; call ant0_profiles_list and pass the UUID.",
+      });
+      expect(JSON.stringify(result)).not.toContain(ID);
+      expect(JSON.stringify(result)).not.toContain(OTHER_ID);
+    },
+  );
+
+  it("rejects empty, over-long, control-character names and non-boolean headless", async () => {
+    const daemon = await mockDaemon();
+    cleanups.push(daemon.close);
+    const sdk = await sdkClient(daemon.home);
+    cleanups.push(sdk.close);
+    for (const args of [
+      { id: "" },
+      { id: "x".repeat(121) },
+      { id: "bad\nname" },
+      { id: "bad\u0000name" },
+      { id: ID, headless: "yes" },
+    ]) {
+      const result = await sdk.client.callTool({ name: "ant0_profile_run", arguments: args });
+      expect(result.structuredContent).toMatchObject({ error: "mcp.arguments" });
+    }
+    expect(daemon.requests).toEqual([]);
   });
 
   it("reads a valid Ant0-Sync header on a 204 stop and ignores anything else", async () => {

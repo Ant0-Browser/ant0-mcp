@@ -31,7 +31,7 @@ describe("official MCP SDK client over real stdio and HTTP", () => {
     const { client, daemon, stderr } = await setup();
     const listed = (await client.listTools()).tools;
     // The 11 identity tools are covered in identity-tools.test.ts; the local bearer lists them.
-    expect(listed).toHaveLength(32);
+    expect(listed).toHaveLength(44);
     const tools = listed.slice(0, 9);
     expect(tools.map((t) => t.name)).toEqual([
       "ant0_daemon_status",

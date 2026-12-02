@@ -22,6 +22,14 @@ export { daemonClient } from "./daemon.js";
 export { keyMode } from "./connection.js";
 export { resolveGrant } from "./grant.js";
 export { serveHttp, httpOptionsFromEnv } from "./http.js";
+export {
+  serveDesktopLocalHttp,
+  serveDesktopLocalFromStdin,
+  bearerMatches,
+  PortInUseFailure,
+  DESKTOP_TOKEN_PATTERN,
+} from "./http-local.js";
+export type { DesktopLocalOptions } from "./http-local.js";
 export type { AuthorizationServer, HttpOptions, HttpServerHandle } from "./http.js";
 export type { OutputWorkerCommand } from "./output-writer.js";
 

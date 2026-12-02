@@ -86,7 +86,7 @@ export interface HttpServerHandle {
 }
 
 const DEFAULT_PORT = 27180;
-const MAX_TOKEN_CHARS = 8192;
+export const MAX_TOKEN_CHARS = 8192;
 const ALGORITHMS = [
   "RS256",
   "RS384",
@@ -210,7 +210,7 @@ function sanitizeJsonText(text: string): string {
 }
 
 /** Rewrites every JSON-RPC error in a JSON or SSE response; results and other bodies pass. */
-async function sanitizeResponse(response: Response): Promise<Response> {
+export async function sanitizeResponse(response: Response): Promise<Response> {
   const type = response.headers.get("content-type") ?? "";
   const headers = new Headers(response.headers);
   headers.delete("content-length");
@@ -353,7 +353,10 @@ function authInfo(payload: JWTPayload, resource: URL): AuthInfo {
 }
 
 /** Read a body of at most `limit` bytes, or undefined when it is larger (or the client aborts). */
-async function boundedBody(req: IncomingMessage, limit: number): Promise<Buffer | undefined> {
+export async function boundedBody(
+  req: IncomingMessage,
+  limit: number,
+): Promise<Buffer | undefined> {
   const declared = req.headers["content-length"];
   if (declared !== undefined && (!/^\d+$/.test(declared) || Number(declared) > limit))
     return undefined;
@@ -367,7 +370,7 @@ async function boundedBody(req: IncomingMessage, limit: number): Promise<Buffer 
   return Buffer.concat(chunks);
 }
 
-function webHeaders(req: IncomingMessage): Headers {
+export function webHeaders(req: IncomingMessage): Headers {
   const headers = new Headers();
   for (const [name, value] of Object.entries(req.headers)) {
     if (value === undefined) continue;

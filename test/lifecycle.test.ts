@@ -58,7 +58,7 @@ describe("request and process lifecycle", () => {
     abort.abort();
     await rejected;
     await expect.poll(disconnected, { timeout: 1500 }).toBe(1);
-    expect((await sdk.client.listTools()).tools).toHaveLength(32);
+    expect((await sdk.client.listTools()).tools).toHaveLength(44);
     expect(sdk.stderr()).toBe("");
   });
 

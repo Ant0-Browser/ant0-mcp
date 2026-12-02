@@ -38,13 +38,13 @@ async function rawPeer(home: string) {
 describe.each(["legacy", "modern"] as const)(
   "official SDK client, %s era, over real stdio",
   (era) => {
-    it("lists all 32 tools in local mode and calls one", async () => {
+    it("lists all 44 tools in local mode and calls one", async () => {
       const daemon = await mockDaemon();
       cleanups.push(daemon.close);
       const sdk = await sdkClient(daemon.home, [entry, daemon.home], era);
       cleanups.push(sdk.close);
       const { tools } = await sdk.client.listTools();
-      expect(tools).toHaveLength(32);
+      expect(tools).toHaveLength(44);
       const result = await sdk.client.callTool({ name: "ant0_daemon_status", arguments: {} });
       expect(result.isError).not.toBe(true);
       expect(result.structuredContent).toMatchObject({ ok: true });
@@ -75,7 +75,7 @@ describe("2026-07-28 on the wire", () => {
     expect(discover.result.supportedVersions).toContain("2026-07-28");
     expect(discover.result.capabilities).toEqual({ tools: {} });
     const list = await peer.response(peer.request("tools/list", modern()));
-    expect(list.result.tools).toHaveLength(32);
+    expect(list.result.tools).toHaveLength(44);
     expect(list.result.resultType).toBe("complete");
     expect(list.result.cacheScope).toBe("private");
     // ping is gone from 2026-07-28 and servers may not send requests: idle for several watchdog
@@ -132,7 +132,7 @@ describe("2026-07-28 on the wire", () => {
     });
     // Pin the connection, then try again: SDK 2.4.0 itself stops checking at this point.
     expect((await peer.response(peer.request("tools/list", modern()))).result.tools).toHaveLength(
-      32,
+      44,
     );
     for (const version of ["2099-01-01", "2025-11-25", 7]) {
       const again = await peer.response(peer.request("tools/list", bad(version)));
@@ -143,7 +143,7 @@ describe("2026-07-28 on the wire", () => {
       });
     }
     expect((await peer.response(peer.request("tools/list", modern()))).result.tools).toHaveLength(
-      32,
+      44,
     );
     expect(peer.stderr()).toBe("");
   });
@@ -164,7 +164,7 @@ describe("2025-11-25 clients (initialize)", () => {
     expect(init.result.protocolVersion).toBe("2025-11-25");
     peer.send({ jsonrpc: "2.0", method: "notifications/initialized" });
     const list = await peer.response(peer.request("tools/list"));
-    expect(list.result.tools).toHaveLength(32);
+    expect(list.result.tools).toHaveLength(44);
     expect(list.result.resultType).toBeUndefined();
     await expect
       .poll(() => peer.messages.filter((m) => m.method === "ping").length, { timeout: 3000 })
@@ -179,7 +179,7 @@ describe("2025-11-25 clients (initialize)", () => {
     const peer = await rawPeer(daemon.home);
     await peer.response(peer.request("server/discover", modern()));
     await peer.initialize();
-    expect((await peer.response(peer.request("tools/list"))).result.tools).toHaveLength(32);
+    expect((await peer.response(peer.request("tools/list"))).result.tools).toHaveLength(44);
     // The discarded probe instance closed on fallback; that must not end the connection.
     await new Promise((resolve) => setTimeout(resolve, 1500));
     expect(peer.child.exitCode).toBeNull();

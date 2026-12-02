@@ -23,6 +23,8 @@ export interface LocalRoute {
   readonly readOnly?: boolean;
   /** Page-action route: the page error codes map to their own fixed MCP failures. */
   readonly page?: boolean;
+  /** Hand-off route: the request timeout follows the body's `wait_s`. */
+  readonly human?: boolean;
 }
 
 /** Query-string check from a fixed allowlist: known keys only, each once, each value valid. */
@@ -39,6 +41,8 @@ const intIn =
   (min: number, max: number) =>
   (value: string): boolean =>
     /^\d{1,6}$/.test(value) && Number(value) >= min && Number(value) <= max;
+/** Hand-off request ids are opaque; the daemon owns their shape, so only the charset is bound. */
+export const HUMAN_ID = "[A-Za-z0-9_-]{1,64}";
 const pagePath = (tail: string): RegExp => new RegExp(`^/v1/profiles/${UUID}/page/${tail}$`);
 
 const exportQuery = (params: URLSearchParams): boolean => {
@@ -58,6 +62,13 @@ export const LOCAL_ROUTES: readonly LocalRoute[] = Object.freeze([
   { method: "GET", path: new RegExp(`^/v1/profiles/${UUID}/identity$`), status: 200, body: false },
   // Run state with the CDP endpoint. No query string is allowed; the daemon alone decides access.
   { method: "GET", path: new RegExp(`^/v1/profiles/${UUID}/status$`), status: 200, body: false },
+  // The profile's agent rules (read only): the tools that would bypass them check this first.
+  {
+    method: "GET",
+    path: new RegExp(`^/v1/profiles/${UUID}/agent-rules$`),
+    status: 200,
+    body: false,
+  },
   { method: "POST", path: /^\/v1\/proxies$/, status: 201, body: true },
   { method: "POST", path: new RegExp(`^/v1/proxies/${UUID}/check$`), status: 200, body: true },
   { method: "POST", path: new RegExp(`^/v1/proxies/${UUID}/change-ip$`), status: 200, body: true },
@@ -103,6 +114,55 @@ export const LOCAL_ROUTES: readonly LocalRoute[] = Object.freeze([
     page: true,
     query: queryOf({ tab: TAB_VALUE, max_chars: intIn(1, 100_000) }),
   },
+  { method: "POST", path: pagePath("hover"), status: 200, body: true, page: true },
+  { method: "POST", path: pagePath("drag"), status: 200, body: true, page: true },
+  { method: "POST", path: pagePath("scroll"), status: 200, body: true, page: true },
+  { method: "POST", path: pagePath("upload"), status: 200, body: true, page: true },
+  {
+    method: "GET",
+    path: pagePath("downloads"),
+    status: 200,
+    body: false,
+    page: true,
+    query: queryOf({ tab: TAB_VALUE }),
+  },
+  { method: "POST", path: pagePath("downloads/save"), status: 200, body: true, page: true },
+  { method: "POST", path: pagePath("evaluate"), status: 200, body: true, page: true },
+  {
+    method: "POST",
+    path: pagePath("extract"),
+    status: 200,
+    body: true,
+    page: true,
+    readOnly: true,
+  },
+  {
+    method: "GET",
+    path: pagePath("dialogs"),
+    status: 200,
+    body: false,
+    page: true,
+    query: queryOf({ tab: TAB_VALUE }),
+  },
+  { method: "POST", path: pagePath("dialog"), status: 200, body: true, page: true },
+  { method: "POST", path: pagePath("console"), status: 200, body: true, page: true },
+  { method: "POST", path: pagePath("network"), status: 200, body: true, page: true },
+  // Hand-off to a person. The create route holds up to `wait_s`; the wait route resumes it.
+  {
+    method: "POST",
+    path: /^\/v1\/profiles\/[^/]+\/human$/,
+    status: 200,
+    body: true,
+    human: true,
+  },
+  {
+    method: "POST",
+    path: new RegExp(`^/v1/human/${HUMAN_ID}/wait$`),
+    status: 200,
+    body: true,
+    human: true,
+    readOnly: true,
+  },
   { method: "GET", path: pagePath("tabs"), status: 200, body: false, page: true },
   { method: "POST", path: pagePath("tabs"), status: 200, body: true, page: true },
 ]);
@@ -144,7 +204,28 @@ export type DaemonErrorKind =
   | "destination_blocked"
   | "indeterminate"
   | "page_timeout"
-  | "no_history";
+  | "no_history"
+  | "dialog_pending"
+  | "no_dialog"
+  | "value_rejected"
+  | "download_not_found"
+  | "download_not_ready"
+  | "save_exists"
+  | "url_not_allowed"
+  | "ambiguous_name"
+  | "human_pending"
+  | "human_headless"
+  | "human_no_approver"
+  | "page_human_pending"
+  | "approval_stale"
+  | "approval_denied"
+  | "approval_unavailable"
+  | "approval_target_mismatch"
+  | "blocked_domain"
+  | "blocked_frame"
+  | "ref_required"
+  | "frame_target"
+  | "rules_unreadable";
 
 /** Daemon page error codes and their fixed MCP failures. Only page routes consult this. */
 const PAGE_CODES: Readonly<Record<string, DaemonErrorKind>> = Object.freeze({
@@ -161,6 +242,30 @@ const PAGE_CODES: Readonly<Record<string, DaemonErrorKind>> = Object.freeze({
   "page.destination_blocked": "destination_blocked",
   "page.timeout": "page_timeout",
   "page.no_history": "no_history",
+  "page.dialog_pending": "dialog_pending",
+  "page.no_dialog": "no_dialog",
+  "page.value_rejected": "value_rejected",
+  "page.download_not_found": "download_not_found",
+  "page.download_not_ready": "download_not_ready",
+  "page.save_exists": "save_exists",
+  "page.url_not_allowed": "url_not_allowed",
+  "page.human_pending": "page_human_pending",
+  "page.approval_stale": "approval_stale",
+  "page.approval_denied": "approval_denied",
+  "page.approval_unavailable": "approval_unavailable",
+  "page.approval_target_mismatch": "approval_target_mismatch",
+  "page.blocked_domain": "blocked_domain",
+  "page.blocked_frame": "blocked_frame",
+  "page.ref_required": "ref_required",
+  "page.frame_target": "frame_target",
+  "page.rules_unreadable": "rules_unreadable",
+});
+
+/** Hand-off error codes. Their codes are distinct from every page code, so any local route maps them. */
+const HUMAN_CODES: Readonly<Record<string, DaemonErrorKind>> = Object.freeze({
+  "human.pending": "human_pending",
+  "human.headless": "human_headless",
+  "human.no_approver": "human_no_approver",
 });
 
 /** Closed mapping of daemon error codes; the daemon's message/details never cross. */
@@ -184,7 +289,9 @@ export function mapDaemonError(status: number, body: Buffer, page = false): Daem
     return "indeterminate";
   if (code === "validation_failed") return "invalid_request";
   if (page && typeof code === "string" && Object.hasOwn(PAGE_CODES, code)) return PAGE_CODES[code]!;
+  if (typeof code === "string" && Object.hasOwn(HUMAN_CODES, code)) return HUMAN_CODES[code]!;
   if (status === 403) return "forbidden"; // any 403 without a page code of its own
+  if (code === "profile.ambiguous_name") return "ambiguous_name";
   if (code === "profile.running") return "profile_running";
   if (code === "profile.synced") return "profile_synced";
   // A 409 with an unparseable body stays `upstream`; only a coded conflict is reported as one.

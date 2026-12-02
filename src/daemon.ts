@@ -6,13 +6,13 @@ import { LIMITS } from "./limits.js";
 import { assertCredentialUnchangedAsync } from "./credential-file.js";
 import { localRequestAllowed, mapDaemonError, matchLocalRoute } from "./local-routes.js";
 
-// Profile path segments: MCP tools always send a UUID, while the CLI may also pass an exact name.
+// Profile path segments: the run, stop and status tools and the CLI pass a UUID or an exact name.
 const UUID = "[0-9a-f-]{36}";
 const PROFILE_REF = "[^/]+";
 const LOCAL_READ_PATH = new RegExp(
-  `^/v1/(health|licence|automation/status|profiles/${UUID}|inventory/(?:proxies|profiles(?:/${UUID})?))$`,
+  `^/v1/(health|licence|automation/status|profiles/${UUID}|inventory/(?:proxies|profiles(?:/${PROFILE_REF})?))$`,
 );
-/** Delegated inventory reads (unchanged from the earlier credential format). */
+/** Unchanged v0.25 delegated inventory reads. */
 const KEY_READ_PATH = new RegExp(
   `^/v1/(automation/status|inventory/(?:proxies|profiles(?:/${PROFILE_REF})?))$`,
 );
@@ -20,11 +20,25 @@ const KEY_READ_PATH = new RegExp(
 const CLI_READ_PATH = new RegExp(
   `^/v1/(automation/status|inventory/(?:proxies|profiles(?:/${PROFILE_REF})?)|profiles/${PROFILE_REF}/run)$`,
 );
-/** Operations: MCP drives one saved profile; CDP start and bulk stay explicit CLI actions. */
-const MCP_OPERATION_PATH = new RegExp(`^/v1/profiles/${UUID}/(?:run|stop)$`);
+/** §17.4 operations. MCP drives one saved profile; CDP start and bulk stay explicit CLI actions. */
+const MCP_OPERATION_PATH = new RegExp(`^/v1/profiles/${PROFILE_REF}/(?:run|stop)$`);
 const CLI_OPERATION_PATH = new RegExp(
   `^/v1/profiles/(?:${PROFILE_REF}/(?:run|start|stop)|bulk-(?:start|stop))$`,
 );
+
+/** Only the daemon's error code is read from a name-resolution conflict; nothing else crosses. */
+function isAmbiguousName(body: Buffer): boolean {
+  try {
+    const parsed: unknown = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(body));
+    return (
+      parsed !== null &&
+      typeof parsed === "object" &&
+      (parsed as { error?: unknown }).error === "profile.ambiguous_name"
+    );
+  } catch {
+    return false;
+  }
+}
 
 function parsedBody(text: string): Record<string, unknown> | undefined {
   try {
@@ -57,6 +71,17 @@ export function requestTimeoutMs(method: string, path: string, body: string): nu
             requested >= 1 &&
             requested <= 600
           ? requested
+          : 0;
+    return seconds === 0 ? LIMITS.httpMs : seconds * 1_000 + 10_000;
+  }
+  if (/^\/v1\/(?:profiles\/[^/]+\/human|human\/[^/]+\/wait)$/.test(path)) {
+    // A hand-off hold: the daemon waits wait_s (default 40, at most 50), then answers.
+    const wait = value?.wait_s;
+    const seconds =
+      wait === undefined
+        ? 40
+        : typeof wait === "number" && Number.isInteger(wait) && wait >= 1 && wait <= 50
+          ? wait
           : 0;
     return seconds === 0 ? LIMITS.httpMs : seconds * 1_000 + 10_000;
   }
@@ -114,7 +139,10 @@ export function daemonClient(
       throw new McpFailure("configuration");
     // Raw PNG bytes (screenshots) get their own cap; every other body keeps 1 MiB.
     const bodyLimit = local?.binary ? LIMITS.screenshotBytes : LIMITS.bodyBytes;
-    const timeout = local ? 70_000 : requestTimeoutMs(method, url.pathname, body.toString("utf8"));
+    const timeout =
+      local && !local.human
+        ? 70_000
+        : requestTimeoutMs(method, url.pathname, body.toString("utf8"));
     const deadline = AbortSignal.timeout(timeout);
     const signal = AbortSignal.any([lifetime, input.signal, deadline]);
     const credentialCheck = async () => {
@@ -176,7 +204,8 @@ export function daemonClient(
           accept: "application/json",
           "accept-encoding": "identity",
           ...(body.length > 0 ? { "content-type": "application/json" } : {}),
-          ...(keyMode(connection) ? { "x-ant0-consumer": consumer } : {}),
+          // The daemon reads this header only for API keys; with the local token it is ignored.
+          "x-ant0-consumer": consumer,
         },
       });
       // Keep the handler's permit until the local request has closed, not merely until destroy()
@@ -196,7 +225,7 @@ export function daemonClient(
             status === 409 ||
             status === 422 ||
             status === 423 ||
-            (local.page && (status === 408 || status === 403)))
+            (local.page && (status === 408 || status === 403 || status === 404)))
         ) {
           // Read only the daemon's error `code`; no message, details or other field is kept.
           const chunks: Buffer[] = [];
@@ -206,8 +235,27 @@ export function daemonClient(
             if (size > LIMITS.bodyBytes) return finish("upstream");
             chunks.push(chunk);
           });
+          res.on("end", () => {
+            const kind = mapDaemonError(status, Buffer.concat(chunks, size), local.page === true);
+            // A 404 without a page code of its own stays the generic "not found".
+            finish(status === 404 && kind === "upstream" ? "not_found" : kind);
+          });
+          res.on("close", () => {
+            if (!res.complete) finish("upstream");
+          });
+          return;
+        }
+        if (!local && status === 409) {
+          // Run, stop and status accept an exact name: a name shared by profiles is a fixed failure.
+          const chunks: Buffer[] = [];
+          let size = 0;
+          res.on("data", (chunk: Buffer) => {
+            size += chunk.length;
+            if (size > LIMITS.bodyBytes) return finish("upstream");
+            chunks.push(chunk);
+          });
           res.on("end", () =>
-            finish(mapDaemonError(status, Buffer.concat(chunks, size), local.page === true)),
+            finish(isAmbiguousName(Buffer.concat(chunks, size)) ? "ambiguous_name" : "upstream"),
           );
           res.on("close", () => {
             if (!res.complete) finish("upstream");
