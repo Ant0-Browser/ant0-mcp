@@ -114,13 +114,23 @@ const SAMPLE: Record<string, unknown> = {
   ant0_page_screenshot: { profile_id: ID },
   ant0_page_text: { profile_id: ID },
   ant0_tabs: { profile_id: ID, action: "list" },
+  ant0_page_hover: { profile_id: ID, ref: "e1" },
+  ant0_page_drag: { profile_id: ID, from: "e1", to_ref: "e2" },
+  ant0_page_scroll: { profile_id: ID, to: "end" },
+  ant0_page_upload: { profile_id: ID, ref: "e1", files: ["/tmp/a.txt"] },
+  ant0_page_downloads: { profile_id: ID, action: "list" },
+  ant0_page_evaluate: { profile_id: ID, expression: "1+1" },
+  ant0_page_extract: { profile_id: ID, fields: { a: "h1" } },
+  ant0_page_dialog: { profile_id: ID, action: "list" },
+  ant0_page_console: { profile_id: ID },
+  ant0_page_network: { profile_id: ID },
 };
 
 describe("exposure", () => {
-  it("lists 11 page tools and 31 in all for the local bearer, none for any scoped credential", () => {
-    expect(names).toHaveLength(11);
-    expect(TOOLS).toHaveLength(32);
-    expect(toolsForCredential()).toHaveLength(32);
+  it("lists 21 page tools and 44 in all for the local bearer, none for any scoped credential", () => {
+    expect(names).toHaveLength(21);
+    expect(TOOLS).toHaveLength(44);
+    expect(toolsForCredential()).toHaveLength(44);
     const subsets: (readonly (typeof keyScopes)[number][])[] = [
       keyScopes,
       ...keyScopes.map((scope) => [scope] as const),
@@ -175,6 +185,18 @@ describe("exposure", () => {
       () => c.GET("/v1/profiles/{id}/page/text", path),
       () => c.GET("/v1/profiles/{id}/page/tabs", path),
       () => c.POST("/v1/profiles/{id}/page/tabs", { ...path, body: {} }),
+      () => c.POST("/v1/profiles/{id}/page/hover", { ...path, body: {} }),
+      () => c.POST("/v1/profiles/{id}/page/drag", { ...path, body: {} }),
+      () => c.POST("/v1/profiles/{id}/page/scroll", { ...path, body: {} }),
+      () => c.POST("/v1/profiles/{id}/page/upload", { ...path, body: {} }),
+      () => c.GET("/v1/profiles/{id}/page/downloads", path),
+      () => c.POST("/v1/profiles/{id}/page/downloads/save", { ...path, body: {} }),
+      () => c.POST("/v1/profiles/{id}/page/evaluate", { ...path, body: {} }),
+      () => c.POST("/v1/profiles/{id}/page/extract", { ...path, body: {} }),
+      () => c.GET("/v1/profiles/{id}/page/dialogs", path),
+      () => c.POST("/v1/profiles/{id}/page/dialog", { ...path, body: {} }),
+      () => c.POST("/v1/profiles/{id}/page/console", { ...path, body: {} }),
+      () => c.POST("/v1/profiles/{id}/page/network", { ...path, body: {} }),
     ];
     for (const call of calls)
       await expect(call()).rejects.toThrow("invalid local daemon configuration");
@@ -183,7 +205,7 @@ describe("exposure", () => {
 });
 
 describe("transport table", () => {
-  it("has exactly the twelve page routes, anchored on a lower-case UUID", () => {
+  it("has exactly the page routes, anchored on a lower-case UUID", () => {
     const page = LOCAL_ROUTES.filter((r) => r.page === true);
     expect(
       page.map((r) => `${r.method} ${r.path.source.split("page\\/")[1]!.replace("$", "")}`),
@@ -198,6 +220,18 @@ describe("transport table", () => {
       "POST wait",
       "GET screenshot",
       "GET text",
+      "POST hover",
+      "POST drag",
+      "POST scroll",
+      "POST upload",
+      "GET downloads",
+      "POST downloads\\/save",
+      "POST evaluate",
+      "POST extract",
+      "GET dialogs",
+      "POST dialog",
+      "POST console",
+      "POST network",
       "GET tabs",
       "POST tabs",
     ]);
@@ -212,12 +246,14 @@ describe("transport table", () => {
     expect(matchLocalRoute("GET", `${P}/../cookies`)).toBeUndefined();
   });
 
-  it("only screenshot is binary; only wait is a read-only POST", () => {
+  it("only screenshot is binary; only wait and extract are read-only POSTs", () => {
     const page = LOCAL_ROUTES.filter((r) => r.page === true);
     expect(page.filter((r) => r.binary).map((r) => r.path.source)).toHaveLength(1);
-    expect(page.filter((r) => r.readOnly).map((r) => r.path.source.includes("wait"))).toEqual([
-      true,
-    ]);
+    expect(
+      page
+        .filter((r) => r.readOnly)
+        .map((r) => (r.path.source.includes("wait") ? "wait" : "extract")),
+    ).toEqual(["wait", "extract"]);
     expect(LOCAL_ROUTES.filter((r) => r.page !== true).some((r) => r.binary)).toBe(false);
   });
 
@@ -329,22 +365,37 @@ describe("requests and projections", () => {
       ref: "e1",
       button: "right",
       double: true,
+      humanize: true,
     });
-    await run(c, "ant0_page_type", { profile_id: ID, ref: "e2", text: "hi", submit: true });
-    await run(c, "ant0_page_fill_form", { profile_id: ID, fields: [{ ref: "e3", value: "v" }] });
-    await run(c, "ant0_page_select", { profile_id: ID, ref: "e4", value: "x" });
-    await run(c, "ant0_page_press_key", { profile_id: ID, key: "Control+A" });
+    await run(c, "ant0_page_type", {
+      profile_id: ID,
+      ref: "e2",
+      text: "hi",
+      submit: true,
+      humanize: false,
+    });
+    await run(c, "ant0_page_fill_form", {
+      profile_id: ID,
+      fields: [{ ref: "e3", value: "v" }],
+      humanize: true,
+    });
+    await run(c, "ant0_page_select", { profile_id: ID, ref: "e4", value: "x", humanize: false });
+    await run(c, "ant0_page_press_key", { profile_id: ID, key: "Control+A", humanize: true });
     await run(c, "ant0_page_press_key", { profile_id: ID, key: "Enter", ref: "e2" });
     await run(c, "ant0_page_wait_for", { profile_id: ID, time_ms: 100, timeout_ms: 500 });
     await run(c, "ant0_tabs", { profile_id: ID, action: "close", tab: TAB });
     await run(c, "ant0_tabs", { profile_id: ID, action: "new", url: "https://b.test/" });
     expect(d.requests.map((r) => [r.method, r.url.replace(P, ""), r.body])).toEqual([
       ["POST", "/navigate", '{"action":"reload","wait":"load"}'],
-      ["POST", "/click", `{"ref":"e1","tab":"${TAB}","button":"right","double":true}`],
-      ["POST", "/type", '{"ref":"e2","text":"hi","submit":true}'],
-      ["POST", "/fill", '{"fields":[{"ref":"e3","value":"v"}]}'],
-      ["POST", "/select", '{"ref":"e4","value":"x"}'],
-      ["POST", "/key", '{"key":"Control+A"}'],
+      [
+        "POST",
+        "/click",
+        `{"ref":"e1","tab":"${TAB}","button":"right","double":true,"humanize":true}`,
+      ],
+      ["POST", "/type", '{"ref":"e2","text":"hi","submit":true,"humanize":false}'],
+      ["POST", "/fill", '{"fields":[{"ref":"e3","value":"v"}],"humanize":true}'],
+      ["POST", "/select", '{"ref":"e4","value":"x","humanize":false}'],
+      ["POST", "/key", '{"key":"Control+A","humanize":true}'],
       ["POST", "/key", '{"key":"Enter","ref":"e2"}'],
       ["POST", "/wait", '{"time_ms":100,"timeout_ms":500}'],
       ["POST", "/tabs", `{"action":"close","tab":"${TAB}"}`],
@@ -393,8 +444,8 @@ describe("requests and projections", () => {
     ["ant0_page_snapshot", { profile_id: ID, max_chars: 40_001 }],
     ["ant0_page_text", { profile_id: ID, max_chars: 40_001 }],
     ["ant0_page_type", { profile_id: ID, ref: "e1", text: "a".repeat(1001) }],
-    ["ant0_page_type", { profile_id: ID, ref: "e1", text: "a", humanize: false }],
-    ["ant0_page_click", { profile_id: ID, ref: "e1", humanize: false }],
+    ["ant0_page_type", { profile_id: ID, ref: "e1", text: "a", humanize: "yes" }],
+    ["ant0_page_click", { profile_id: ID, ref: "e1", humanize: 1 }],
     [
       "ant0_page_fill_form",
       {
@@ -436,6 +487,13 @@ describe("error mapping", () => {
     [403, "page.destination_blocked", "destination_blocked"],
     [408, "page.timeout", "page_timeout"],
     [409, "page.no_history", "no_history"],
+    [409, "page.dialog_pending", "dialog_pending"],
+    [409, "page.no_dialog", "no_dialog"],
+    [409, "page.value_rejected", "value_rejected"],
+    [404, "page.download_not_found", "download_not_found"],
+    [409, "page.download_not_ready", "download_not_ready"],
+    [409, "page.save_exists", "save_exists"],
+    [409, "page.url_not_allowed", "url_not_allowed"],
     [400, "validation_failed", "invalid_request"],
   ])("%i %s -> mcp.%s", async (status, code, mcp) => {
     expect(mapDaemonError(status, body(code), true)).toBe(mcp);
@@ -543,6 +601,13 @@ describe("error mapping", () => {
       "destination_blocked",
       "page_timeout",
       "no_history",
+      "dialog_pending",
+      "no_dialog",
+      "value_rejected",
+      "download_not_found",
+      "download_not_ready",
+      "save_exists",
+      "url_not_allowed",
     ])
       expect(schema).toContain(`mcp.${c}`);
     for (const tool of PAGE_TOOLS)
@@ -565,10 +630,13 @@ describe("aborts", () => {
       "ant0_page_wait_for",
       "ant0_page_screenshot",
       "ant0_page_text",
+      "ant0_page_extract",
     ];
-    // The sample for ant0_tabs is the list action: a read.
+    // The samples for ant0_tabs and ant0_page_dialog are the list action: a read.
     expect(code.error).toBe(
-      reads.includes(name) || name === "ant0_tabs" ? "mcp.cancelled" : "mcp.indeterminate",
+      reads.includes(name) || name === "ant0_tabs" || name === "ant0_page_dialog"
+        ? "mcp.cancelled"
+        : "mcp.indeterminate",
     );
   });
 
@@ -732,7 +800,7 @@ describe("descriptions and annotations", () => {
       "ant0_page_select",
       "ant0_page_press_key",
     ])
-      expect(byName(n).description).toContain("cannot be sped up");
+      expect(byName(n).description).toContain("fast by default");
     for (const n of ["ant0_page_type", "ant0_page_fill_form", "ant0_page_select"])
       for (const word of [
         "date",
@@ -754,7 +822,12 @@ describe("descriptions and annotations", () => {
   });
 
   it("annotates reads as read-only and everything else as mutating, all open-world", () => {
-    for (const n of ["ant0_page_snapshot", "ant0_page_text", "ant0_page_wait_for"])
+    for (const n of [
+      "ant0_page_snapshot",
+      "ant0_page_text",
+      "ant0_page_wait_for",
+      "ant0_page_extract",
+    ])
       expect(byName(n).annotations!.readOnlyHint).toBe(true);
     for (const n of [
       "ant0_page_navigate",
@@ -765,6 +838,15 @@ describe("descriptions and annotations", () => {
       "ant0_page_press_key",
       "ant0_page_screenshot",
       "ant0_tabs",
+      "ant0_page_hover",
+      "ant0_page_drag",
+      "ant0_page_scroll",
+      "ant0_page_upload",
+      "ant0_page_downloads",
+      "ant0_page_evaluate",
+      "ant0_page_dialog",
+      "ant0_page_console",
+      "ant0_page_network",
     ])
       expect(byName(n).annotations!.readOnlyHint).toBe(false);
     for (const tool of PAGE_TOOLS) {
@@ -874,16 +956,222 @@ describe("caps and deadline in the descriptions", () => {
       "cancelled after 60 s plus about 0.15 s per character",
     );
   });
-  it("no tool mentions humanize, and tabs say new tabs open in the background", () => {
+  it("input tools offer humanize and say input is fast by default; the others do not", () => {
+    const input = [
+      "click",
+      "type",
+      "fill_form",
+      "select",
+      "press_key",
+      "hover",
+      "drag",
+      "scroll",
+    ].map((n) => `ant0_page_${n}`);
     for (const t of PAGE_TOOLS) {
-      expect(t.description).not.toMatch(/humanize/i);
-      expect(JSON.stringify(t.inputSchema)).not.toMatch(/humanize/i);
+      const has = input.includes(t.name);
+      expect(JSON.stringify(t.inputSchema).includes("humanize"), t.name).toBe(has);
+      expect(/fast by default/.test(t.description), t.name).toBe(has);
+      expect(t.description).not.toMatch(/detect|evad|bot/i);
     }
+  });
+  it("tabs say new tabs open in the background", () => {
     expect(byName("ant0_tabs").description).toContain("BACKGROUND");
     expect(byName("ant0_tabs").description).toContain("mcp.tab_hidden");
     expect(byName("ant0_page_click").description).toContain("mcp.tab_hidden");
     expect(byName("ant0_tabs").description).toContain("changes what the user sees");
     expect(byName("ant0_page_wait_for").description).toContain("mcp.page_timeout");
     expect(byName("ant0_page_wait_for").description).not.toContain("wait_timeout");
+  });
+});
+
+describe("page tools (A2)", () => {
+  const reply = (body: unknown) => daemon((_req, res) => json(res, 200, body));
+  const sent = (d: Awaited<ReturnType<typeof daemon>>, i = 0) => ({
+    method: d.requests[i]!.method,
+    url: d.requests[i]!.url,
+    body: d.requests[i]!.body === "" ? undefined : JSON.parse(d.requests[i]!.body),
+  });
+
+  it("hover, drag, scroll and upload send exactly the given fields", async () => {
+    const d = await daemon((req, res) => {
+      const tail = req.url!.split("/page/")[1];
+      json(
+        res,
+        200,
+        tail === "drag"
+          ? { ok: true, html5: true }
+          : tail === "upload"
+            ? { ok: true, count: 1 }
+            : tail === "scroll"
+              ? {
+                  ok: true,
+                  steps: 2,
+                  stopped: "end",
+                  scrolled_x: 0,
+                  scrolled_y: 900,
+                  position: { x: 0, y: 900 },
+                  scroll_height: 1800,
+                  viewport_height: 900,
+                  at_end: true,
+                  at_top: false,
+                  grew: false,
+                }
+              : { ok: true },
+      );
+    });
+    const c = d.client();
+    await run(c, "ant0_page_hover", { profile_id: ID, ref: "e1", humanize: false });
+    const drag = await run(c, "ant0_page_drag", { profile_id: ID, from: "e1", to_x: 5, to_y: 6 });
+    expect(drag.structuredContent).toEqual({ ok: true, html5: true });
+    const scroll = await run(c, "ant0_page_scroll", {
+      profile_id: ID,
+      to: "end",
+      grow_wait_ms: 500,
+    });
+    expect(scroll.structuredContent).toMatchObject({ stopped: "end", at_end: true });
+    await run(c, "ant0_page_upload", { profile_id: ID, ref: "e2", files: ["/tmp/a.txt"] });
+    expect(sent(d, 0)).toEqual({
+      method: "POST",
+      url: `${P}/hover`,
+      body: { ref: "e1", humanize: false },
+    });
+    expect(sent(d, 1).body).toEqual({ from: "e1", to_x: 5, to_y: 6 });
+    expect(sent(d, 2).body).toEqual({ to: "end", grow_wait_ms: 500 });
+    expect(sent(d, 3).body).toEqual({ ref: "e2", files: ["/tmp/a.txt"] });
+  });
+
+  it("refuses ambiguous drag and scroll arguments before the wire", async () => {
+    const d = await reply({ ok: true });
+    const c = d.client();
+    for (const [name, args] of [
+      ["ant0_page_drag", { profile_id: ID, from: "e1" }],
+      ["ant0_page_drag", { profile_id: ID, from: "e1", to_ref: "e2", to_x: 1, to_y: 1 }],
+      ["ant0_page_scroll", { profile_id: ID }],
+      ["ant0_page_scroll", { profile_id: ID, to: "end", dy: 5 }],
+      ["ant0_page_downloads", { profile_id: ID, action: "save" }],
+      ["ant0_page_dialog", { profile_id: ID, action: "dismiss", prompt_text: "x" }],
+      ["ant0_page_evaluate", { profile_id: ID, expression: "1", max_chars: 40_001 }],
+    ] as const)
+      expect((await run(c, name, args)).structuredContent, name).toMatchObject({
+        error: "mcp.arguments",
+      });
+    expect(d.requests).toEqual([]);
+  });
+
+  it("evaluate and extract carry the untrusted prefix and return errors as data", async () => {
+    const d = await reply({
+      tab: TAB,
+      ok: false,
+      error: { name: "TypeError", message: "x is not a function" },
+    });
+    const r = await run(d.client(), "ant0_page_evaluate", { profile_id: ID, expression: "x()" });
+    expect(r.isError).toBeFalsy();
+    expect(r.structuredContent).toMatchObject({ ok: false, error: { name: "TypeError" } });
+    expect((r.content[0] as { text: string }).text).toContain("Untrusted page content");
+    const e = await reply({ tab: TAB, data: { t: "Hi" }, errors: [], truncated: false });
+    const x = await run(e.client(), "ant0_page_extract", { profile_id: ID, fields: { t: "h1" } });
+    expect(x.structuredContent).toMatchObject({ data: { t: "Hi" } });
+    expect((x.content[0] as { text: string }).text).toContain("Untrusted page content");
+  });
+
+  it("downloads list uses GET with the tab, save posts the path", async () => {
+    const d = await daemon((req, res) =>
+      json(
+        res,
+        200,
+        req.method === "GET"
+          ? { items: [], capturing: true }
+          : {
+              download: {
+                id: "d1",
+                filename: "a.bin",
+                url: "https://a.test/a",
+                state: "completed",
+                received_bytes: 3,
+                started_at: "2026-01-01T00:00:00Z",
+              },
+              path: "/tmp/out.bin",
+              size_bytes: 3,
+            },
+      ),
+    );
+    const c = d.client();
+    await run(c, "ant0_page_downloads", { profile_id: ID, action: "list", tab: TAB });
+    const saved = await run(c, "ant0_page_downloads", {
+      profile_id: ID,
+      action: "save",
+      path: "/tmp/out.bin",
+      wait_ms: 1000,
+    });
+    expect(sent(d, 0)).toMatchObject({ method: "GET", url: `${P}/downloads?tab=${TAB}` });
+    expect(sent(d, 1)).toEqual({
+      method: "POST",
+      url: `${P}/downloads/save`,
+      body: { path: "/tmp/out.bin", wait_ms: 1000 },
+    });
+    expect(saved.structuredContent).toMatchObject({ size_bytes: 3 });
+  });
+
+  it("dialog list is a GET; accept and dismiss post a strict boolean", async () => {
+    const d = await daemon((req, res) =>
+      json(res, 200, req.method === "GET" ? { tab: TAB, items: [] } : { ok: true }),
+    );
+    const c = d.client();
+    await run(c, "ant0_page_dialog", { profile_id: ID, action: "list" });
+    await run(c, "ant0_page_dialog", {
+      profile_id: ID,
+      action: "accept",
+      prompt_text: "yes",
+    });
+    await run(c, "ant0_page_dialog", { profile_id: ID, action: "dismiss" });
+    expect(sent(d, 0)).toMatchObject({ method: "GET", url: `${P}/dialogs` });
+    expect(sent(d, 1).body).toEqual({ accept: true, prompt_text: "yes" });
+    expect(sent(d, 2).body).toEqual({ accept: false });
+  });
+
+  it("console and network pass their filters and project the entries", async () => {
+    const meta = { tab: TAB, last_id: 2, dropped: 0, capturing: true, started: true };
+    const d = await daemon((req, res) =>
+      json(
+        res,
+        200,
+        req.url!.endsWith("console")
+          ? { ...meta, entries: [{ id: 1, time: "t", level: "log", text: "hi" }] }
+          : {
+              ...meta,
+              entries: [
+                {
+                  id: 2,
+                  request_id: "r1",
+                  method: "GET",
+                  url: "https://a.test/x?token=%5Bredacted%5D",
+                  time: "t",
+                  finished: true,
+                },
+              ],
+            },
+      ),
+    );
+    const c = d.client();
+    const a = await run(c, "ant0_page_console", { profile_id: ID, level: "error", since_id: 3 });
+    const b = await run(c, "ant0_page_network", {
+      profile_id: ID,
+      url_contains: "a.test",
+      stop: true,
+    });
+    expect(sent(d, 0).body).toEqual({ level: "error", since_id: 3 });
+    expect(sent(d, 1).body).toEqual({ url_contains: "a.test", stop: true });
+    expect(a.structuredContent).toMatchObject({ entries: [{ text: "hi" }] });
+    expect((b.content[0] as { text: string }).text).toContain("Untrusted page content");
+  });
+
+  it("a pending dialog is a constant failure that names the tool to use", async () => {
+    const d = await daemon((_req, res) =>
+      json(res, 409, { error: "page.dialog_pending", message: "SECRET", details: { dialog: {} } }),
+    );
+    const r = await run(d.client(), "ant0_page_click", { profile_id: ID, ref: "e1" });
+    expect(r.structuredContent).toMatchObject({ error: "mcp.dialog_pending" });
+    expect(JSON.stringify(r)).not.toContain("SECRET");
+    expect(JSON.stringify(r)).toContain("ant0_page_dialog");
   });
 });

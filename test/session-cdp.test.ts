@@ -26,7 +26,23 @@ afterEach(async () => {
 
 async function daemon(respond: (req: IncomingMessage, res: ServerResponse) => void) {
   const requests: { method: string; url: string }[] = [];
+  // The profile's agent rules, read before the endpoint is returned (none by default).
+  const rules = {
+    status: 200,
+    body: { approve: [], block: [] } as unknown,
+    /** Answer for the reads after the first one, when set. */
+    later: undefined as unknown,
+    reads: 0,
+  };
   const server = createServer((req, res) => {
+    if (req.method === "GET" && /\/agent-rules$/.test(req.url!)) {
+      requests.push({ method: req.method, url: req.url! });
+      res.writeHead(rules.status, { "content-type": "application/json" });
+      res.end(
+        JSON.stringify(rules.reads++ > 0 && rules.later !== undefined ? rules.later : rules.body),
+      );
+      return;
+    }
     requests.push({ method: req.method!, url: req.url! });
     respond(req, res);
   });
@@ -38,6 +54,7 @@ async function daemon(respond: (req: IncomingMessage, res: ServerResponse) => vo
   const origin = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
   return {
     requests,
+    rules,
     client: (key = false) =>
       daemonClient(
         { origin, token: "local-token", ...(key ? { apiKey: true as const } : {}) },
@@ -81,7 +98,47 @@ describe("ant0_session_cdp", () => {
       cdp_http: HTTP,
       debug_port: 9333,
     });
-    expect(d.requests).toEqual([{ method: "GET", url: `/v1/profiles/${ID}/status` }]);
+    // The rules are read before the status and again before the endpoint is handed out.
+    expect(d.requests).toEqual([
+      { method: "GET", url: `/v1/profiles/${ID}/agent-rules` },
+      { method: "GET", url: `/v1/profiles/${ID}/status` },
+      { method: "GET", url: `/v1/profiles/${ID}/agent-rules` },
+    ]);
+  });
+
+  it("is refused when rules appear while the status is read (second read)", async () => {
+    const d = await daemon((_req, res) => json(res, 200, running));
+    d.rules.later = { approve: ["bank.example"], block: [] };
+    const result = await run(d.client());
+    expect(result.structuredContent).toMatchObject({ error: "mcp.rules_active" });
+    expect(JSON.stringify(result)).not.toContain("SECRET-PATH");
+    expect(d.requests.map((r) => r.url.split("/").pop())).toEqual([
+      "agent-rules",
+      "status",
+      "agent-rules",
+    ]);
+  });
+
+  it.each([
+    ["an approve rule", { approve: ["bank.example"], block: [] }, 200],
+    ["a block rule", { approve: [], block: ["bank.example"] }, 200],
+    ["unreadable rules", { approve: [], block: [], unreadable: true }, 200],
+    ["a malformed answer", { nope: 1 }, 200],
+    ["a failed read", { error: "internal" }, 500],
+  ])("is refused with %s, and never asks for the endpoint", async (what, body, status) => {
+    const d = await daemon((_req, res) => json(res, 200, running));
+    d.rules.body = body;
+    d.rules.status = status;
+    const result = await run(d.client());
+    expect(result.isError).toBe(true);
+    if (what !== "a malformed answer" && what !== "a failed read")
+      expect(result.structuredContent).toEqual({
+        error: "mcp.rules_active",
+        message: expect.stringContaining("This profile has approval rules"),
+      });
+    expect(JSON.stringify(result)).not.toContain("SECRET-PATH");
+    expect(d.requests.every((r) => r.url.endsWith("/agent-rules"))).toBe(true);
+    expect(d.requests.length).toBeGreaterThanOrEqual(1);
   });
 
   it("output validates against the advertised output schema's success branch", () => {
@@ -98,7 +155,7 @@ describe("ant0_session_cdp", () => {
     expect(tool.description).toContain(
       "Returns the local CDP endpoint of a running profile so you can attach your own automation. Access requires owner, manager or operator membership of the profile's team folder.",
     );
-    expect(tool.description).toContain("can be detectable");
+    expect(tool.description).toContain("a page may be able to observe");
     expect(tool.description).not.toMatch(/undetectable/i);
   });
 
@@ -256,6 +313,43 @@ describe("local route table entry for status", () => {
     await expect(
       c.GET("/v1/profiles/{id}/status", {
         params: { path: { id: ID }, query: { debug: "1" } },
+      }),
+    ).rejects.toThrow("invalid local daemon configuration");
+    expect(d.requests).toEqual([]);
+  });
+});
+
+describe("local route table entry for agent-rules", () => {
+  const path = `/v1/profiles/${ID}/agent-rules`;
+  const route = LOCAL_ROUTES.filter((r) => r.path.test(path));
+
+  it("is one exact GET entry with no query, no body and one success status", () => {
+    expect(route).toHaveLength(1);
+    expect(route[0]).toMatchObject({ method: "GET", status: 200, body: false });
+    expect(route[0]!.query).toBeUndefined();
+    expect(route[0]!.text).toBeUndefined();
+    expect(matchLocalRoute("GET", path)).toBe(route[0]);
+  });
+
+  it("matches nothing but a lowercase UUID path and only GET (the rules are never set from MCP)", () => {
+    for (const bad of [
+      `${path}/`,
+      `${path}/x`,
+      `/v1/profiles/name/agent-rules`,
+      `/v1/profiles/${ID.toUpperCase()}/agent-rules`,
+      `/x${path}`,
+    ])
+      expect(matchLocalRoute("GET", bad)).toBeUndefined();
+    for (const method of ["PUT", "POST", "PATCH", "DELETE"])
+      expect(matchLocalRoute(method, path)).toBeUndefined();
+  });
+
+  it("the transport refuses any query string on it", async () => {
+    const d = await daemon((_req, res) => json(res, 200, running));
+    const c = d.client() as any;
+    await expect(
+      c.GET("/v1/profiles/{id}/agent-rules", {
+        params: { path: { id: ID }, query: { x: "1" } },
       }),
     ).rejects.toThrow("invalid local daemon configuration");
     expect(d.requests).toEqual([]);

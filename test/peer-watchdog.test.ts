@@ -90,7 +90,7 @@ describe("standard MCP ping peer watchdog", () => {
     await expect
       .poll(() => peer.messages.filter((m) => m.method === "ping").length, { timeout: 3800 })
       .toBeGreaterThanOrEqual(2);
-    expect((await peer.response(peer.request("tools/list"))).result.tools).toHaveLength(32);
+    expect((await peer.response(peer.request("tools/list"))).result.tools).toHaveLength(44);
     expect(peer.stderr()).toBe("");
   });
 
@@ -106,7 +106,7 @@ describe("standard MCP ping peer watchdog", () => {
     });
     await expect.poll(() => times.length, { timeout: 4800 }).toBeGreaterThanOrEqual(4);
     for (let i = 1; i < times.length; i++) expect(times[i]! - times[i - 1]!).toBeLessThan(1300);
-    expect((await sdk.client.listTools()).tools).toHaveLength(32);
+    expect((await sdk.client.listTools()).tools).toHaveLength(44);
     expect(daemon.requests).toEqual([]);
     expect(sdk.stderr()).toBe("");
   }, 6500);

@@ -130,7 +130,7 @@ export class BoundedStdioTransport implements Transport {
         if (isJSONRPCRequest(message)) {
           if (this.pending.has(message.id)) return this.fail("frame");
           // SDK 2.4.0 stops checking the revision once a connection is pinned to 2026-07-28
-          // (an issue in the MCP SDK). Reject an envelope naming any other revision, on every
+          // (upstream issue 3179). Reject an envelope naming any other revision, on every
           // request, with the answer the SDK gives on the first one.
           const claimed = claimedVersion(message);
           if (claimed !== undefined && !(MODERN_VERSIONS as readonly unknown[]).includes(claimed)) {

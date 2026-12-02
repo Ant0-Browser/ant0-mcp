@@ -59,7 +59,24 @@ interface Seen {
 }
 async function daemon(respond: (req: IncomingMessage, res: ServerResponse, seen: Seen) => void) {
   const requests: Seen[] = [];
+  // The profile's agent rules, which the cookie tools read first (none by default). Not in
+  // `requests`: those assertions are about the tool's own calls.
+  const rules = {
+    reads: 0,
+    status: 200,
+    body: { approve: [], block: [] } as unknown,
+    /** Answer for the reads after the first one, when set. */
+    later: undefined as unknown,
+  };
   const server = createServer((req, res) => {
+    if (req.method === "GET" && /\/agent-rules$/.test(req.url!)) {
+      rules.reads++;
+      res.writeHead(rules.status, { "content-type": "application/json" });
+      res.end(
+        JSON.stringify(rules.reads > 1 && rules.later !== undefined ? rules.later : rules.body),
+      );
+      return;
+    }
     const chunks: Buffer[] = [];
     req.on("data", (c: Buffer) => chunks.push(c));
     req.on("end", () => {
@@ -84,7 +101,7 @@ async function daemon(respond: (req: IncomingMessage, res: ServerResponse, seen:
       { origin, token: "local-token", ...(key ? { apiKey: true as const } : {}) },
       new AbortController().signal,
     );
-  return { requests, client };
+  return { requests, client, rules };
 }
 const json = (res: ServerResponse, status: number, body: unknown) => {
   res.writeHead(status, { "content-type": "application/json" });
@@ -651,6 +668,59 @@ describe("cookies", () => {
       ).toMatchObject({ error: "mcp.arguments" });
     }
     expect(d.requests).toHaveLength(3);
+  });
+});
+
+describe("cookies with agent rules", () => {
+  const cases: [string, unknown, number][] = [
+    ["an approve rule", { approve: ["bank.example"], block: [] }, 200],
+    ["a block rule", { approve: [], block: ["bank.example"] }, 200],
+    ["unreadable rules", { approve: [], block: [], unreadable: true }, 200],
+    ["a malformed answer", { rules: "x" }, 200],
+    ["a failed read", { error: "internal" }, 500],
+  ];
+  const tools: [string, unknown][] = [
+    ["ant0_cookies_export", { id: ID, format: "json" }],
+    ["ant0_cookies_import", { id: ID, cookies: "x" }],
+  ];
+  for (const [name, args] of tools)
+    for (const [what, body, status] of cases)
+      it(`${name} is refused with ${what}, before any cookie request`, async () => {
+        const d = await daemon((_req, res) => json(res, 200, []));
+        d.rules.body = body;
+        d.rules.status = status;
+        const result = await run(d.client(), name, args, { home: home() });
+        expect(result.isError).toBe(true);
+        const code = (result.structuredContent as { error: string }).error;
+        if (status === 200 && what !== "a malformed answer")
+          expect(result.structuredContent).toEqual({
+            error: "mcp.rules_active",
+            message: expect.stringContaining("This profile has approval rules"),
+          });
+        else expect(code).not.toBe("");
+        expect(d.rules.reads).toBe(1);
+        expect(d.requests).toEqual([]);
+      });
+
+  it("an import is refused when rules appear after the first read, and nothing is written", async () => {
+    const d = await daemon((_req, res) => json(res, 200, { imported: 1, applied: "now" }));
+    d.rules.later = { approve: ["bank.test"], block: [] };
+    const result = await run(d.client(), "ant0_cookies_import", { id: ID, cookies: "x" });
+    expect(result.structuredContent).toMatchObject({ error: "mcp.rules_active" });
+    expect(d.rules.reads).toBe(2);
+    expect(d.requests).toEqual([]);
+  });
+
+  it("a profile without rules still exports and imports", async () => {
+    const d = await daemon((_req, res) => json(res, 200, []));
+    const exported = await run(
+      d.client(),
+      "ant0_cookies_export",
+      { id: ID, format: "json" },
+      { home: home() },
+    );
+    expect(exported.isError).toBeUndefined();
+    expect(d.rules.reads).toBe(1);
   });
 });
 

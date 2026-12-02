@@ -1,8 +1,16 @@
 import { request as httpRequest, createServer, type Server } from "node:http";
-import type { AddressInfo } from "node:net";
+import { createServer as createTcpServer, type AddressInfo } from "node:net";
+import { PassThrough } from "node:stream";
 import { exportJWK, generateKeyPair, SignJWT, type JWK } from "jose";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { McpFailure } from "../src/errors.js";
+import {
+  PortInUseFailure,
+  bearerMatches,
+  serveDesktopLocalFromStdin,
+  serveDesktopLocalHttp,
+  type DesktopLocalHandle,
+} from "../src/http-local.js";
 import {
   httpOptionsFromEnv,
   serveHttp,
@@ -14,7 +22,7 @@ import { ID, TOKEN, mockDaemon } from "./helpers.js";
 import { KEY, READ_SCOPES, keyDaemon } from "./key-daemon.js";
 import type { KeyScope } from "../src/key-contract.js";
 
-const seen = vi.hoisted(() => ({ headers: [] as string[][] }));
+const seen = vi.hoisted(() => ({ headers: [] as string[][], urls: [] as string[] }));
 vi.mock("@modelcontextprotocol/server", async (importOriginal) => {
   const original = await importOriginal<typeof import("@modelcontextprotocol/server")>();
   return {
@@ -22,6 +30,7 @@ vi.mock("@modelcontextprotocol/server", async (importOriginal) => {
     createMcpHandler: ((factory: any, options: any) =>
       original.createMcpHandler((ctx: any) => {
         seen.headers.push([...(ctx.requestInfo?.headers.keys() ?? [])]);
+        seen.urls.push(String(ctx.requestInfo?.url));
         return factory(ctx);
       }, options)) as typeof original.createMcpHandler,
   };
@@ -739,5 +748,537 @@ describe("HTTP resource server", () => {
       ).toString("base64url")}.`;
     for (const header of [{ alg: "none" }, { alg: "none", kid: "k1" }, { alg: "None" }])
       expect((await rpc(handle, "tools/list", {}, none(header))).status).toBe(401);
+  });
+});
+
+const LOCAL_TOKEN = `ant0_mcp_v1_${"A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8S9t0U1v"}`;
+const WRONG_TOKEN = `ant0_mcp_v1_${"Z1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8S9t0U1v"}`;
+
+describe("desktop-local mode", () => {
+  async function startLocal(overrides: Record<string, unknown> = {}) {
+    const daemon = await mockDaemon();
+    cleanups.push(daemon.close);
+    const handle: DesktopLocalHandle = await serveDesktopLocalHttp({
+      home: daemon.home,
+      env: {},
+      token: LOCAL_TOKEN,
+      listenPort: 0,
+      ...overrides,
+    });
+    cleanups.push(handle.close);
+    return { daemon, handle };
+  }
+
+  /** A raw request, so Host and Origin can be set freely. */
+  function raw(
+    port: number,
+    options: {
+      method?: string;
+      path?: string;
+      headers?: Record<string, string>;
+      body?: string;
+    } = {},
+  ) {
+    return new Promise<{ status: number; headers: Record<string, unknown>; text: string }>(
+      (resolve, reject) => {
+        const req = httpRequest(
+          {
+            host: "127.0.0.1",
+            port,
+            method: options.method ?? "POST",
+            path: options.path ?? "/mcp",
+            headers: options.headers ?? {},
+          },
+          (res) => {
+            let text = "";
+            res.setEncoding("utf8");
+            res.on("data", (chunk) => (text += chunk));
+            res.on("end", () => resolve({ status: res.statusCode!, headers: res.headers, text }));
+          },
+        );
+        req.on("error", reject);
+        req.end(options.body);
+      },
+    );
+  }
+
+  const listBody = JSON.stringify({
+    jsonrpc: "2.0",
+    id: 1,
+    method: "tools/list",
+    params: { _meta: ENVELOPE },
+  });
+  const mcpHeaders = (port: number, extra: Record<string, string> = {}) => ({
+    host: `127.0.0.1:${port}`,
+    "content-type": "application/json",
+    accept: "application/json, text/event-stream",
+    "mcp-protocol-version": "2026-07-28",
+    "mcp-method": "tools/list",
+    authorization: `Bearer ${LOCAL_TOKEN}`,
+    ...extra,
+  });
+  const parse = (text: string) => {
+    try {
+      return JSON.parse(text);
+    } catch {
+      return JSON.parse(
+        text
+          .split("\n")
+          .find((line) => line.startsWith("data:"))!
+          .slice(5),
+      );
+    }
+  };
+
+  it("does not cut a hand-off hold longer than Node's 30 s request timeout", async () => {
+    const holdMs = 31_500;
+    const daemon = await mockDaemon((req, res) => {
+      req.resume();
+      setTimeout(() => {
+        res.setHeader("content-type", "application/json");
+        res.end(JSON.stringify({ request_id: "req-12345678", status: "pending" }));
+      }, holdMs);
+    });
+    cleanups.push(daemon.close);
+    const handle = await serveDesktopLocalHttp({
+      home: daemon.home,
+      env: {},
+      token: LOCAL_TOKEN,
+      listenPort: 0,
+    });
+    cleanups.push(handle.close);
+    const body = JSON.stringify({
+      jsonrpc: "2.0",
+      id: 7,
+      method: "tools/call",
+      params: {
+        name: "ant0_human_wait",
+        arguments: { request_id: "req-12345678", wait_s: 50 },
+        _meta: ENVELOPE,
+      },
+    });
+    const started = Date.now();
+    const result = await raw(handle.port, {
+      headers: mcpHeaders(handle.port, {
+        "mcp-method": "tools/call",
+        "mcp-name": "ant0_human_wait",
+      }),
+      body,
+    });
+    expect(Date.now() - started).toBeGreaterThanOrEqual(holdMs - 100);
+    expect(result.status).toBe(200);
+    const reply = parse(result.text);
+    expect(reply.result.isError).not.toBe(true);
+    expect(reply.result.structuredContent).toEqual({
+      request_id: "req-12345678",
+      status: "pending",
+    });
+    expect(daemon.requests[0]).toMatchObject({
+      method: "POST",
+      url: "/v1/human/req-12345678/wait",
+      consumer: "mcp",
+    });
+  }, 60_000);
+
+  it("binds 127.0.0.1 only", async () => {
+    const { handle } = await startLocal();
+    expect(handle.url).toBe(`http://127.0.0.1:${handle.port}/mcp`);
+    // The socket really is on loopback: the same port is not reachable on another local address.
+    const other = Object.values((await import("node:os")).networkInterfaces())
+      .flat()
+      .find((i) => i && !i.internal && i.family === "IPv4");
+    if (other) {
+      const reached = await new Promise<boolean>((resolve) => {
+        const req = httpRequest({
+          host: other.address,
+          port: handle.port,
+          method: "GET",
+          path: "/",
+        });
+        req.on("error", () => resolve(false));
+        req.on("response", () => resolve(true));
+        req.end();
+      });
+      expect(reached).toBe(false);
+    }
+  });
+
+  it("strips the Authorization header before the SDK sees the request", async () => {
+    const { handle } = await startLocal();
+    seen.headers.length = 0;
+    const result = await raw(handle.port, { headers: mcpHeaders(handle.port), body: listBody });
+    expect(result.status).toBe(200);
+    expect(seen.headers.length).toBeGreaterThan(0);
+    for (const keys of seen.headers) {
+      expect(keys).toContain("content-type");
+      expect(keys).not.toContain("authorization");
+    }
+  });
+
+  it("builds the SDK request URL from the fixed origin, not an absolute-form target", async () => {
+    const { handle } = await startLocal();
+    seen.urls.length = 0;
+    const result = await raw(handle.port, {
+      path: "http://evil.test/mcp",
+      headers: mcpHeaders(handle.port),
+      body: listBody,
+    });
+    expect(result.status).toBe(200);
+    expect(seen.urls.length).toBeGreaterThan(0);
+    for (const url of seen.urls) expect(url).toBe(`http://127.0.0.1:${handle.port}/mcp`);
+  });
+
+  it("answers 401 without a token or with a wrong one, with no resource_metadata", async () => {
+    const { handle } = await startLocal();
+    const noAuth = { authorization: "" };
+    for (const headers of [
+      mcpHeaders(handle.port, noAuth),
+      mcpHeaders(handle.port, { authorization: `Bearer ${WRONG_TOKEN}` }),
+      mcpHeaders(handle.port, { authorization: `Bearer ${LOCAL_TOKEN}x` }),
+      mcpHeaders(handle.port, { authorization: `Bearer ${LOCAL_TOKEN.slice(0, -1)}` }),
+      mcpHeaders(handle.port, { authorization: `Basic ${LOCAL_TOKEN}` }),
+      mcpHeaders(handle.port, { authorization: LOCAL_TOKEN }),
+    ]) {
+      const result = await raw(handle.port, { headers, body: listBody });
+      expect(result.status).toBe(401);
+      expect(result.headers["www-authenticate"]).toBe('Bearer error="invalid_token"');
+      expect(String(result.headers["www-authenticate"])).not.toContain("resource_metadata");
+    }
+  });
+
+  it("never takes the token from a query string", async () => {
+    const { handle } = await startLocal();
+    const headers = mcpHeaders(handle.port, { authorization: "" });
+    for (const path of [`/mcp?access_token=${LOCAL_TOKEN}`, `/mcp?token=${LOCAL_TOKEN}`])
+      expect((await raw(handle.port, { path, headers, body: listBody })).status).toBe(401);
+  });
+
+  it("lists every local tool, page tools included, and calls ant0d with the local token", async () => {
+    const { handle, daemon } = await startLocal();
+    const listed = await raw(handle.port, { headers: mcpHeaders(handle.port), body: listBody });
+    expect(listed.status).toBe(200);
+    const tools = (parse(listed.text).result.tools as { name: string }[]).map((t) => t.name);
+    expect(tools).toHaveLength(44);
+    expect(tools).toEqual(
+      expect.arrayContaining(["ant0_page_snapshot", "ant0_tabs", "ant0_session_cdp"]),
+    );
+    const call = await raw(handle.port, {
+      headers: mcpHeaders(handle.port, {
+        "mcp-method": "tools/call",
+        "mcp-name": "ant0_daemon_status",
+      }),
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 2,
+        method: "tools/call",
+        params: { name: "ant0_daemon_status", arguments: {}, _meta: ENVELOPE },
+      }),
+    });
+    expect(call.status).toBe(200);
+    expect(parse(call.text).result.isError).not.toBe(true);
+    expect(daemon.requests.some((r) => r.authorization === `Bearer ${TOKEN}`)).toBe(true);
+    expect(daemon.requests.some((r) => r.authorization === `Bearer ${LOCAL_TOKEN}`)).toBe(false);
+  });
+
+  it("refuses any Origin with 403, on every route and with a valid token", async () => {
+    const { handle } = await startLocal();
+    for (const origin of [
+      "null",
+      `http://127.0.0.1:${handle.port}`,
+      "https://evil.test",
+      "vscode-webview://abc",
+      "",
+    ])
+      for (const [method, path] of [
+        ["POST", "/mcp"],
+        ["GET", "/mcp"],
+        ["OPTIONS", "/mcp"],
+        ["POST", "/elsewhere"],
+        ["GET", "/.well-known/oauth-protected-resource/mcp"],
+      ] as const) {
+        const result = await raw(handle.port, {
+          method,
+          path,
+          headers: mcpHeaders(handle.port, { origin }),
+          body: method === "POST" ? listBody : undefined,
+        });
+        expect(result.status).toBe(403);
+        expect(result.headers["access-control-allow-origin"]).toBeUndefined();
+      }
+  });
+
+  it("refuses a wrong Host with 403, on every route, before auth", async () => {
+    const { handle } = await startLocal();
+    for (const host of [
+      `evil.test:${handle.port}`,
+      `127.0.0.1:${handle.port + 1}`,
+      `[::1]:${handle.port}`,
+      "127.0.0.1",
+      "localhost",
+      `127.0.0.1.evil.test:${handle.port}`,
+      `localhost:${handle.port}.evil.test`,
+    ])
+      for (const [method, path] of [
+        ["POST", "/mcp"],
+        ["GET", "/mcp"],
+        ["DELETE", "/mcp"],
+        ["POST", "/elsewhere"],
+        ["GET", "/.well-known/oauth-protected-resource"],
+      ] as const) {
+        // A wrong token as well: Host is judged first, so the answer is 403, never 401.
+        const result = await raw(handle.port, {
+          method,
+          path,
+          headers: mcpHeaders(handle.port, { host, authorization: `Bearer ${WRONG_TOKEN}` }),
+          body: method === "POST" ? listBody : undefined,
+        });
+        expect(result.status).toBe(403);
+      }
+  });
+
+  it("accepts no Origin with the right token, on 127.0.0.1 or localhost", async () => {
+    const { handle } = await startLocal();
+    for (const host of [`127.0.0.1:${handle.port}`, `LOCALHOST:${handle.port}`]) {
+      const result = await raw(handle.port, {
+        headers: mcpHeaders(handle.port, { host }),
+        body: listBody,
+      });
+      expect(result.status).toBe(200);
+    }
+  });
+
+  it("serves no OAuth metadata (404) and only POST on the endpoint (405)", async () => {
+    const { handle } = await startLocal();
+    const host = { host: `127.0.0.1:${handle.port}` };
+    for (const path of [
+      "/.well-known/oauth-protected-resource",
+      "/.well-known/oauth-protected-resource/mcp",
+      "/",
+      "/mcp/",
+    ]) {
+      const result = await raw(handle.port, { method: "GET", path, headers: host });
+      expect(result.status).toBe(404);
+      expect(result.text).toBe("");
+    }
+    for (const method of ["GET", "DELETE", "PUT"])
+      expect((await raw(handle.port, { method, headers: host })).status).toBe(405);
+  });
+
+  it("keeps the token out of every response body and out of stderr", async () => {
+    const stderr = vi.spyOn(process.stderr, "write").mockImplementation(() => true);
+    const { handle } = await startLocal();
+    const bodies: string[] = [];
+    const record = (r: { text: string; headers: Record<string, unknown> }) =>
+      bodies.push(r.text, JSON.stringify(r.headers));
+    record(await raw(handle.port, { headers: mcpHeaders(handle.port), body: listBody }));
+    record(
+      await raw(handle.port, {
+        headers: mcpHeaders(handle.port, { authorization: `Bearer ${WRONG_TOKEN}` }),
+        body: listBody,
+      }),
+    );
+    record(await raw(handle.port, { headers: mcpHeaders(handle.port, { origin: "null" }) }));
+    record(await raw(handle.port, { headers: mcpHeaders(handle.port), body: "{not json" }));
+    await handle.close();
+    for (const text of [...bodies, ...stderr.mock.calls.map((call) => String(call[0]))]) {
+      expect(text).not.toContain(LOCAL_TOKEN);
+      expect(text).not.toContain(WRONG_TOKEN);
+      expect(text).not.toContain(TOKEN);
+    }
+  });
+
+  it("verifies the bearer in constant time over digests (any length, empty included)", () => {
+    expect(bearerMatches(LOCAL_TOKEN, LOCAL_TOKEN)).toBe(true);
+    expect(bearerMatches(LOCAL_TOKEN, WRONG_TOKEN)).toBe(false);
+    expect(bearerMatches(LOCAL_TOKEN, LOCAL_TOKEN + "x")).toBe(false);
+    expect(bearerMatches(LOCAL_TOKEN, LOCAL_TOKEN.slice(0, 5))).toBe(false);
+    expect(bearerMatches(LOCAL_TOKEN, "")).toBe(false);
+    expect(bearerMatches(LOCAL_TOKEN, "x".repeat(9000))).toBe(false);
+  });
+
+  it("fails with the fixed port-in-use failure and tries no other port", async () => {
+    const taken = createTcpServer();
+    await new Promise<void>((resolve) => taken.listen(0, "127.0.0.1", resolve));
+    cleanups.push(() => new Promise<void>((resolve) => taken.close(() => resolve())));
+    const port = (taken.address() as AddressInfo).port;
+    const daemon = await mockDaemon();
+    cleanups.push(daemon.close);
+    const error = await serveDesktopLocalHttp({
+      home: daemon.home,
+      env: {},
+      token: LOCAL_TOKEN,
+      listenPort: port,
+    }).then(
+      () => undefined,
+      (e: unknown) => e,
+    );
+    expect(error).toBeInstanceOf(PortInUseFailure);
+    expect((error as PortInUseFailure).reason).toBe("port_in_use");
+    expect((error as McpFailure).message).toBe("invalid local daemon configuration");
+  });
+
+  describe("refuses to start", () => {
+    let stderr: ReturnType<typeof vi.spyOn>;
+    beforeEach(() => {
+      stderr = vi.spyOn(process.stderr, "write").mockImplementation(() => true);
+    });
+    const refused = async (promise: Promise<unknown>) => {
+      const error = await promise.then(
+        () => undefined,
+        (e: unknown) => e,
+      );
+      expect(error).toBeInstanceOf(McpFailure);
+      expect((error as McpFailure).code).toBe("configuration");
+      const text = stderr.mock.calls.map((call) => String(call[0])).join("");
+      expect(text).not.toContain(LOCAL_TOKEN);
+      return text;
+    };
+
+    it.each([
+      "",
+      "ant0_mcp_v1_short",
+      `ant0_mcp_v2_${"A".repeat(43)}`,
+      `${LOCAL_TOKEN}x`,
+      "secret",
+    ])("with a malformed token %j", async (token) => {
+      const daemon = await mockDaemon();
+      cleanups.push(daemon.close);
+      await refused(serveDesktopLocalHttp({ home: daemon.home, env: {}, token, listenPort: 0 }));
+    });
+
+    it.each([0.5, -1, 80, 1023, 65536, Number.NaN])("with the port %s", async (listenPort) => {
+      const daemon = await mockDaemon();
+      cleanups.push(daemon.close);
+      await refused(
+        serveDesktopLocalHttp({ home: daemon.home, env: {}, token: LOCAL_TOKEN, listenPort }),
+      );
+    });
+
+    it("on the daemon's own port", async () => {
+      const daemon = await mockDaemon();
+      cleanups.push(daemon.close);
+      // The mock daemon's port is ephemeral; only the "not 1024-65535" gate could trip first.
+      const text = await refused(
+        serveDesktopLocalHttp({
+          home: daemon.home,
+          env: {},
+          token: LOCAL_TOKEN,
+          listenPort: daemon.port,
+        }),
+      );
+      expect(text).toContain("daemon's port");
+    });
+
+    it("with a delegated API key in the environment", async () => {
+      const { daemon, env } = await keyDaemon();
+      cleanups.push(daemon.close);
+      const text = await refused(
+        serveDesktopLocalHttp({ home: daemon.home, env, token: LOCAL_TOKEN, listenPort: 0 }),
+      );
+      expect(text).toContain("local daemon token");
+    });
+  });
+
+  describe("from stdin", () => {
+    const closedPort = (port: number) =>
+      new Promise<boolean>((resolve) => {
+        const req = httpRequest({ host: "127.0.0.1", port, method: "POST", path: "/mcp" });
+        req.on("error", () => resolve(true));
+        req.on("response", () => resolve(false));
+        req.end();
+      });
+
+    it("serves after the token line, stays up while stdin is open, and closes on EOF", async () => {
+      const daemon = await mockDaemon();
+      cleanups.push(daemon.close);
+      const stdin = new PassThrough();
+      let handle: DesktopLocalHandle | undefined;
+      let done!: Promise<void>;
+      const listening = new Promise<DesktopLocalHandle>((resolve) => {
+        done = serveDesktopLocalFromStdin(
+          stdin,
+          { home: daemon.home, env: {}, listenPort: 0 },
+          (h) => {
+            handle = h;
+            resolve(h);
+          },
+        );
+      });
+      cleanups.push(() => done.catch(() => {}));
+      stdin.write(`${LOCAL_TOKEN}\n`);
+      const h = await listening;
+      const host = { host: `127.0.0.1:${h.port}` };
+      const call = (token: string) =>
+        raw(h.port, {
+          headers: mcpHeaders(h.port, { authorization: `Bearer ${token}`, ...host }),
+          body: listBody,
+        });
+      expect((await call(LOCAL_TOKEN)).status).toBe(200);
+      expect((await call(WRONG_TOKEN)).status).toBe(401);
+      // Anything the parent writes later is ignored, and the server keeps running.
+      stdin.write("more bytes\n");
+      expect((await call(LOCAL_TOKEN)).status).toBe(200);
+      stdin.end();
+      await done;
+      expect(handle).toBeDefined();
+      expect(await closedPort(h.port)).toBe(true);
+    });
+
+    it.each([
+      ["no newline", LOCAL_TOKEN],
+      ["too long", "x".repeat(400) + "\n"],
+      ["empty", "\n"],
+    ])("refuses a bad token line (%s)", async (_name, input) => {
+      vi.spyOn(process.stderr, "write").mockImplementation(() => true);
+      const daemon = await mockDaemon();
+      cleanups.push(daemon.close);
+      const stdin = new PassThrough();
+      const done = serveDesktopLocalFromStdin(stdin, {
+        home: daemon.home,
+        env: {},
+        listenPort: 0,
+      });
+      stdin.write(input);
+      if (!input.includes("\n") && input.length < 256) stdin.end();
+      await expect(done).rejects.toBeInstanceOf(McpFailure);
+    });
+
+    it("refuses when no token line arrives before the deadline", async () => {
+      vi.spyOn(process.stderr, "write").mockImplementation(() => true);
+      const daemon = await mockDaemon();
+      cleanups.push(daemon.close);
+      const stdin = new PassThrough();
+      const started = Date.now();
+      await expect(
+        serveDesktopLocalFromStdin(stdin, {
+          home: daemon.home,
+          env: {},
+          listenPort: 0,
+          tokenDeadlineMs: 150,
+        }),
+      ).rejects.toBeInstanceOf(McpFailure);
+      expect(Date.now() - started).toBeLessThan(5000);
+    });
+
+    it("closes when the abort signal fires", async () => {
+      const daemon = await mockDaemon();
+      cleanups.push(daemon.close);
+      const stdin = new PassThrough();
+      const abort = new AbortController();
+      let done!: Promise<void>;
+      const listening = new Promise<DesktopLocalHandle>((resolve) => {
+        done = serveDesktopLocalFromStdin(
+          stdin,
+          { home: daemon.home, env: {}, listenPort: 0, signal: abort.signal },
+          resolve,
+        );
+      });
+      cleanups.push(() => done.catch(() => {}));
+      stdin.write(`${LOCAL_TOKEN}\n`);
+      const h = await listening;
+      abort.abort();
+      await done;
+      expect(await closedPort(h.port)).toBe(true);
+    });
   });
 });

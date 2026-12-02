@@ -181,7 +181,7 @@ describe("SDK-independent request accounting and ID generations", () => {
         peer.send(request(100 + round));
         const response = await peer.response(100 + round);
         expect(response.error).toBeUndefined();
-        expect(response.result.tools).toHaveLength(32);
+        expect(response.result.tools).toHaveLength(44);
       }
       expect(daemon.requests).toHaveLength(0);
       expect(peer.stderr()).toBe("");
@@ -221,7 +221,7 @@ describe("SDK-independent request accounting and ID generations", () => {
       await rejected;
     }
     sdk.transport.send = send;
-    expect((await sdk.client.listTools()).tools).toHaveLength(32);
+    expect((await sdk.client.listTools()).tools).toHaveLength(44);
     expect(sdk.stderr()).toBe("");
   });
 

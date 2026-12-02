@@ -75,7 +75,7 @@ function localFile(
       throw error;
     }
     // The token file only: owned by this user, no group or other access (not checked on Windows,
-    // as in the Ant0 desktop app). The ino/dev comparison below ties the opened file to this lstat.
+    // as in api-client). The ino/dev comparison below ties the opened file to this lstat.
     const problem = mustBePrivate ? privateTokenProblem(stat) : undefined;
     if (problem !== undefined) {
       // The path and the fix go to stderr (never the protocol stream); the token is never read here.

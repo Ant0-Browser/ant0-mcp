@@ -39,7 +39,7 @@ function fixture() {
 function reserved(home: string, kind: "credential" | "result", id: string) {
   return join(home, `.ant0-key-publish-v1.${kind}.${id}.${randomUUID()}.tmp`);
 }
-describe("immutable credentials and create-only result receipts", () => {
+describe("v0.25 immutable credentials and create-only result receipts", () => {
   it("hashes exact original bytes including whitespace and keeps raw and effective state distinct", () => {
     const f = fixture();
     const bytes = Buffer.from(JSON.stringify(f.pending.rawValue, null, 3) + " \n\n");

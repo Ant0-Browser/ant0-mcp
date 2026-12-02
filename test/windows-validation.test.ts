@@ -17,7 +17,7 @@ import { afterEach, beforeEach, expect, it as test, vi } from "vitest";
 const it = test.skipIf(process.platform !== "linux");
 
 // Runs the Windows orchestration on real Linux files. The subprocess double is an independent
-// ACL oracle, not Windows qualification; actual PowerShell/Win32 behavior is checked manually.
+// ACL oracle, not Windows qualification; actual PowerShell/Win32 behavior is exercised by QA.
 const probe = vi.hoisted(() => ({
   calls: [] as string[],
   afterFlush: undefined as (() => void) | undefined,

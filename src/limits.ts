@@ -1,4 +1,4 @@
-/** Byte limits include UTF-8, not JavaScript character counts. */
+/** PHASE3-CONTRACT §17. Byte limits include UTF-8, not JavaScript character counts. */
 export const LIMITS = Object.freeze({
   frameBytes: 1024 * 1024,
   bodyBytes: 1024 * 1024,

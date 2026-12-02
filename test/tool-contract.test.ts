@@ -51,10 +51,10 @@ function scopeOf(name: string): string {
 const local = toolsForCredential(undefined);
 
 describe("tool contract freeze", () => {
-  it("lists 32 uniquely named tools for the local bearer", () => {
+  it("lists 44 uniquely named tools for the local bearer", () => {
     expect(local).toBe(TOOLS);
-    expect(local).toHaveLength(32);
-    expect(new Set(local.map((t) => t.name)).size).toBe(32);
+    expect(local).toHaveLength(44);
+    expect(new Set(local.map((t) => t.name)).size).toBe(44);
   });
 
   it("schemas, annotations and scopes are frozen", async () => {
@@ -97,9 +97,9 @@ describe("tool contract freeze", () => {
     ).toEqual(Object.keys(expected).sort());
   });
 
-  it("the other 23 tools are local-only", () => {
+  it("the other 35 tools are local-only", () => {
     const localOnly = local.filter((t) => scopeOf(t.name) === "local");
-    expect(localOnly).toHaveLength(23);
+    expect(localOnly).toHaveLength(35);
   });
 });
 

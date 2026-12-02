@@ -1,6 +1,6 @@
 {
-  "source": "Windows MCP descriptor capture",
-  "os": "Windows x64",
+  "source": "Native Windows MCP descriptor witness, 2026-09-17",
+  "os": "Windows Server 2025 10.0.26100 x64",
   "node": "24.19.0",
   "libuv": "1.52.1",
   "mode": 4096,
