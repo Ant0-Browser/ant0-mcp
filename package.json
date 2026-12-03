@@ -1,7 +1,7 @@
 {
   "name": "@ant0/mcp",
-  "version": "0.3.22-beta.10",
-  "description": "MCP server for Ant0, a browser for automation and agents. Pre-release.",
+  "version": "0.3.22",
+  "description": "MCP server for Ant0, a browser for automation and agents.",
   "license": "BSD-3-Clause",
   "type": "module",
   "private": false,
