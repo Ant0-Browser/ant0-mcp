@@ -56,7 +56,7 @@ Other commands: `pnpm test`, `pnpm typecheck`, `pnpm lint`, and `pnpm bundle` (b
 
 ## Tools
 
-32 tools. Nine of them (read, run and stop) also work with a scoped API key. The rest need the local connection.
+44 tools. Nine of them (read, run and stop) also work with a scoped API key. The rest need the local connection.
 
 **Status**
 
@@ -76,6 +76,12 @@ Other commands: `pnpm test`, `pnpm typecheck`, `pnpm lint`, and `pnpm bundle` (b
 
 - `ant0_tabs`, `ant0_page_navigate`, `ant0_page_snapshot`, `ant0_page_text`, `ant0_page_screenshot`
 - `ant0_page_click`, `ant0_page_type`, `ant0_page_fill_form`, `ant0_page_press_key`, `ant0_page_select`, `ant0_page_wait_for`
+- `ant0_page_hover`, `ant0_page_drag`, `ant0_page_scroll`, `ant0_page_upload`, `ant0_page_downloads`, `ant0_page_dialog`
+- `ant0_page_evaluate`, `ant0_page_extract`, `ant0_page_console`, `ant0_page_network`
+
+**Hand-off to a person**
+
+- `ant0_request_human`, `ant0_human_wait`
 
 **Cookies and sessions**
 
