@@ -8,13 +8,13 @@
     "url": "https://github.com/Ant0-Browser/ant0-mcp",
     "source": "github"
   },
-  "version": "0.3.22-beta.10",
+  "version": "0.3.22",
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/Ant0-Browser/ant0-mcp/releases/download/v0.3.22-beta.10/ant0-0.3.22-beta.10.mcpb",
-      "version": "0.3.22-beta.10",
-      "fileSha256": "9a704a29a2f6119c6e6bb3e48f5d7aff0d3a69b1845f0180a970719543fda6ed",
+      "identifier": "https://github.com/Ant0-Browser/ant0-mcp/releases/download/v0.3.22/ant0-0.3.22.mcpb",
+      "version": "0.3.22",
+      "fileSha256": "f15bbfb3672a0fec53b2f66ef6db45649bfcf27caccc67d731debb30f4721e8c",
       "transport": {
         "type": "stdio"
       }

@@ -6,7 +6,7 @@
 
 **Ant0 is a browser for automation and agents.** Each profile has its own saved identity, proxy, cookies and storage. This MCP server lets an AI agent pick or create a profile, run it, and work in its tabs.
 
-> **Pre-release.** This bundle is built from Ant0 desktop 0.3.22-beta.11. It is a beta and may change.
+> Built from the same source as Ant0 desktop 0.3.22.
 
 - Website: https://ant0.link
 - Docs: https://docs.ant0.link
