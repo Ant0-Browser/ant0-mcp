@@ -202,6 +202,7 @@ export type DaemonErrorKind =
   | "tab_required"
   | "tab_hidden"
   | "destination_blocked"
+  | "plan_inactive"
   | "indeterminate"
   | "page_timeout"
   | "no_history"
@@ -261,6 +262,20 @@ const PAGE_CODES: Readonly<Record<string, DaemonErrorKind>> = Object.freeze({
   "page.rules_unreadable": "rules_unreadable",
 });
 
+/**
+ * Daemon codes for a plan or licence refusal (lapsed or suspended workspace, plan limits, licence
+ * or engine grant not usable). `licence.required` (signed out) is not one: it stays `forbidden`.
+ */
+const PLAN_CODES: ReadonlySet<string> = new Set([
+  "workspace.lapsed",
+  "workspace.suspended",
+  "licence.profile_limit",
+  "licence.feature",
+  "licence.expired",
+  "engine.grant_denied",
+  "engine.activation_required",
+]);
+
 /** Hand-off error codes. Their codes are distinct from every page code, so any local route maps them. */
 const HUMAN_CODES: Readonly<Record<string, DaemonErrorKind>> = Object.freeze({
   "human.pending": "human_pending",
@@ -290,6 +305,7 @@ export function mapDaemonError(status: number, body: Buffer, page = false): Daem
   if (code === "validation_failed") return "invalid_request";
   if (page && typeof code === "string" && Object.hasOwn(PAGE_CODES, code)) return PAGE_CODES[code]!;
   if (typeof code === "string" && Object.hasOwn(HUMAN_CODES, code)) return HUMAN_CODES[code]!;
+  if (typeof code === "string" && PLAN_CODES.has(code)) return "plan_inactive";
   if (status === 403) return "forbidden"; // any 403 without a page code of its own
   if (code === "profile.ambiguous_name") return "ambiguous_name";
   if (code === "profile.running") return "profile_running";

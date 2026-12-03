@@ -42,6 +42,8 @@ const result = await build({
   minify: false,
   legalComments: "inline",
   metafile: true,
+  // The bundle has no package.json beside it, so the server reports its version from this define.
+  define: { __ANT0_VERSION__: JSON.stringify(pkg.version) },
   logLevel: "warning",
   banner: {
     js: 'import { createRequire as __ant0CreateRequire } from "node:module"; const require = __ant0CreateRequire(import.meta.url);',

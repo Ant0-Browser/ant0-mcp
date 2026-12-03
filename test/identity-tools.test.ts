@@ -40,6 +40,10 @@ import {
 } from "../src/tools.js";
 import { FAILURE_OUTPUT_SCHEMA } from "../src/errors.js";
 import { ID } from "./helpers.js";
+const MESSAGE_UPSTREAM =
+  "The Ant0 app could not complete this request: check the input and the current state, then retry once; if it fails again, ask the user to check the Ant0 app.";
+const MESSAGE_NOT_FOUND =
+  "No such profile, proxy, tab or other item: list them first with ant0_profiles_list, ant0_proxies_list or ant0_tabs and use an id from the result.";
 
 const SECRET = "SENTINEL_DO_NOT_EXPOSE";
 const names = IDENTITY_TOOLS.map((tool) => tool.name);
@@ -386,9 +390,9 @@ describe("profile tools", () => {
       "mcp.conflict",
       "The daemon reported a conflict; check the profile and retry.",
     ],
-    [{ error: "sync.locked", message: SECRET }, 423, "mcp.upstream", "local daemon request failed"],
-    ["not json", 409, "mcp.upstream", "local daemon request failed"],
-    [{ error: "profile_not_found", message: SECRET }, 404, "mcp.not_found", "item not found"],
+    [{ error: "sync.locked", message: SECRET }, 423, "mcp.upstream", MESSAGE_UPSTREAM],
+    ["not json", 409, "mcp.upstream", MESSAGE_UPSTREAM],
+    [{ error: "profile_not_found", message: SECRET }, 404, "mcp.not_found", MESSAGE_NOT_FOUND],
   ])(
     "maps daemon error %j (%i) to %s without leaking fields",
     async (body, status, error, message) => {
@@ -900,7 +904,7 @@ describe("cookie import directory", () => {
           writeFileSync(p, "two");
         },
       }),
-    ).toThrow("invalid tool arguments");
+    ).toThrow("The tool arguments are invalid");
   });
 
   it("rejects a final-component symlink swapped in after lstat (O_NOFOLLOW)", () => {
@@ -918,7 +922,7 @@ describe("cookie import directory", () => {
           symlinkSync(twin, p);
         },
       }),
-    ).toThrow("invalid tool arguments");
+    ).toThrow("The tool arguments are invalid");
   });
 
   it.skipIf(process.platform === "win32")(
@@ -937,12 +941,12 @@ describe("cookie import directory", () => {
             execFileSync("mkfifo", [p]);
           },
         }),
-      ).toThrow("invalid tool arguments");
+      ).toThrow("The tool arguments are invalid");
       expect(Date.now() - started).toBeLessThan(2000);
       // A FIFO that is there from the start is refused as well.
       const fifo = join(dir, "pipe");
       execFileSync("mkfifo", [fifo]);
-      expect(() => readImportFile(h, fifo)).toThrow("invalid tool arguments");
+      expect(() => readImportFile(h, fifo)).toThrow("The tool arguments are invalid");
     },
   );
 });
