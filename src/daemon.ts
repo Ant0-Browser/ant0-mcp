@@ -213,19 +213,29 @@ export function daemonClient(
       const drained = new Promise<void>((resolve) => req.once("close", resolve));
       const timer = setTimeout(() => finish(mutation ? "indeterminate" : "deadline"), timeout);
       signal.addEventListener("abort", abort, { once: true });
-      req.on("error", () => finish(mutation ? "indeterminate" : "unavailable"));
+      // A failure before the socket connected (refused, unreachable) means nothing was sent, so it
+      // is plain "unavailable" even for a mutation; only a failure after that may have been applied.
+      let connected = false;
+      req.on("socket", (socket) => {
+        if (socket.connecting) socket.once("connect", () => (connected = true));
+        else connected = true;
+      });
+      req.on("error", () =>
+        finish(!connected ? "unavailable" : mutation ? "indeterminate" : "unavailable"),
+      );
       req.on("response", (res) => {
         res.on("error", () => finish(mutation ? "indeterminate" : "response"));
         const status = res.statusCode;
         const stopRoute = method === "POST" && /^\/v1\/profiles\/[^/]+\/stop$/.test(url.pathname);
         const expectedStatus = local?.status ?? (stopRoute ? 204 : 200);
         if (
-          local &&
-          (status === 400 ||
-            status === 409 ||
-            status === 422 ||
-            status === 423 ||
-            (local.page && (status === 408 || status === 403 || status === 404)))
+          status === 403 ||
+          (local &&
+            (status === 400 ||
+              status === 409 ||
+              status === 422 ||
+              status === 423 ||
+              (local.page && (status === 408 || status === 403 || status === 404))))
         ) {
           // Read only the daemon's error `code`; no message, details or other field is kept.
           const chunks: Buffer[] = [];
@@ -236,7 +246,7 @@ export function daemonClient(
             chunks.push(chunk);
           });
           res.on("end", () => {
-            const kind = mapDaemonError(status, Buffer.concat(chunks, size), local.page === true);
+            const kind = mapDaemonError(status, Buffer.concat(chunks, size), local?.page === true);
             // A 404 without a page code of its own stays the generic "not found".
             finish(status === 404 && kind === "upstream" ? "not_found" : kind);
           });

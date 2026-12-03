@@ -187,7 +187,9 @@ describe("the local token file must be private", () => {
   });
 
   it("a missing token is the daemon being unavailable", () => {
-    expect(() => discoverConnection({ home: home(), env: {} })).toThrow("local daemon unavailable");
+    expect(() => discoverConnection({ home: home(), env: {} })).toThrow(
+      "ask the user to open the Ant0 app",
+    );
   });
 
   it("does not check the mode on Windows (no bridge here)", () => {

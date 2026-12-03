@@ -140,7 +140,7 @@
                   "const": "mcp.unavailable"
                 },
                 "message": {
-                  "const": "local daemon unavailable"
+                  "const": "The Ant0 desktop app (its local service) is not running or not reachable: ask the user to open the Ant0 app, then retry. If --home or ANT0_HOME is set it must point at the app's data folder (default ~/.local/share/ant0 on Linux, %LOCALAPPDATA%\\Ant0 on Windows)."
                 }
               },
               "required": [
@@ -156,7 +156,7 @@
                   "const": "mcp.unauthorized"
                 },
                 "message": {
-                  "const": "local daemon authorization required"
+                  "const": "The Ant0 app did not accept this adapter's credential: restart this MCP server; if it still fails, ask the user to open the Ant0 app."
                 }
               },
               "required": [
@@ -172,7 +172,23 @@
                   "const": "mcp.forbidden"
                 },
                 "message": {
-                  "const": "local daemon denied this request"
+                  "const": "The Ant0 app refused this request for this connection or item: do not retry it unchanged; ask the user."
+                }
+              },
+              "required": [
+                "error",
+                "message"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "error": {
+                  "const": "mcp.plan_inactive"
+                },
+                "message": {
+                  "const": "The Ant0 plan is not active (lapsed or over its limits), so this is refused: ask the user to check their plan in the Ant0 app."
                 }
               },
               "required": [
@@ -188,7 +204,7 @@
                   "const": "mcp.not_found"
                 },
                 "message": {
-                  "const": "item not found"
+                  "const": "No such profile, proxy, tab or other item: list them first with ant0_profiles_list, ant0_proxies_list or ant0_tabs and use an id from the result."
                 }
               },
               "required": [
@@ -204,7 +220,7 @@
                   "const": "mcp.upstream"
                 },
                 "message": {
-                  "const": "local daemon request failed"
+                  "const": "The Ant0 app could not complete this request: check the input and the current state, then retry once; if it fails again, ask the user to check the Ant0 app."
                 }
               },
               "required": [
@@ -956,7 +972,7 @@
                   "const": "mcp.arguments"
                 },
                 "message": {
-                  "const": "invalid tool arguments"
+                  "const": "The tool arguments are invalid: check the tool's input schema (names, types, required fields and limits) and retry."
                 }
               },
               "required": [
@@ -972,7 +988,7 @@
                   "const": "mcp.unknown_tool"
                 },
                 "message": {
-                  "const": "unknown tool"
+                  "const": "No tool has that name: use a name from the tools list."
                 }
               },
               "required": [
@@ -1797,7 +1813,7 @@
                   "const": "mcp.unavailable"
                 },
                 "message": {
-                  "const": "local daemon unavailable"
+                  "const": "The Ant0 desktop app (its local service) is not running or not reachable: ask the user to open the Ant0 app, then retry. If --home or ANT0_HOME is set it must point at the app's data folder (default ~/.local/share/ant0 on Linux, %LOCALAPPDATA%\\Ant0 on Windows)."
                 }
               },
               "required": [
@@ -1813,7 +1829,7 @@
                   "const": "mcp.unauthorized"
                 },
                 "message": {
-                  "const": "local daemon authorization required"
+                  "const": "The Ant0 app did not accept this adapter's credential: restart this MCP server; if it still fails, ask the user to open the Ant0 app."
                 }
               },
               "required": [
@@ -1829,7 +1845,23 @@
                   "const": "mcp.forbidden"
                 },
                 "message": {
-                  "const": "local daemon denied this request"
+                  "const": "The Ant0 app refused this request for this connection or item: do not retry it unchanged; ask the user."
+                }
+              },
+              "required": [
+                "error",
+                "message"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "error": {
+                  "const": "mcp.plan_inactive"
+                },
+                "message": {
+                  "const": "The Ant0 plan is not active (lapsed or over its limits), so this is refused: ask the user to check their plan in the Ant0 app."
                 }
               },
               "required": [
@@ -1845,7 +1877,7 @@
                   "const": "mcp.not_found"
                 },
                 "message": {
-                  "const": "item not found"
+                  "const": "No such profile, proxy, tab or other item: list them first with ant0_profiles_list, ant0_proxies_list or ant0_tabs and use an id from the result."
                 }
               },
               "required": [
@@ -1861,7 +1893,7 @@
                   "const": "mcp.upstream"
                 },
                 "message": {
-                  "const": "local daemon request failed"
+                  "const": "The Ant0 app could not complete this request: check the input and the current state, then retry once; if it fails again, ask the user to check the Ant0 app."
                 }
               },
               "required": [
@@ -2613,7 +2645,7 @@
                   "const": "mcp.arguments"
                 },
                 "message": {
-                  "const": "invalid tool arguments"
+                  "const": "The tool arguments are invalid: check the tool's input schema (names, types, required fields and limits) and retry."
                 }
               },
               "required": [
@@ -2629,7 +2661,7 @@
                   "const": "mcp.unknown_tool"
                 },
                 "message": {
-                  "const": "unknown tool"
+                  "const": "No tool has that name: use a name from the tools list."
                 }
               },
               "required": [
@@ -2940,7 +2972,7 @@
                   "const": "mcp.unavailable"
                 },
                 "message": {
-                  "const": "local daemon unavailable"
+                  "const": "The Ant0 desktop app (its local service) is not running or not reachable: ask the user to open the Ant0 app, then retry. If --home or ANT0_HOME is set it must point at the app's data folder (default ~/.local/share/ant0 on Linux, %LOCALAPPDATA%\\Ant0 on Windows)."
                 }
               },
               "required": [
@@ -2956,7 +2988,7 @@
                   "const": "mcp.unauthorized"
                 },
                 "message": {
-                  "const": "local daemon authorization required"
+                  "const": "The Ant0 app did not accept this adapter's credential: restart this MCP server; if it still fails, ask the user to open the Ant0 app."
                 }
               },
               "required": [
@@ -2972,7 +3004,23 @@
                   "const": "mcp.forbidden"
                 },
                 "message": {
-                  "const": "local daemon denied this request"
+                  "const": "The Ant0 app refused this request for this connection or item: do not retry it unchanged; ask the user."
+                }
+              },
+              "required": [
+                "error",
+                "message"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "error": {
+                  "const": "mcp.plan_inactive"
+                },
+                "message": {
+                  "const": "The Ant0 plan is not active (lapsed or over its limits), so this is refused: ask the user to check their plan in the Ant0 app."
                 }
               },
               "required": [
@@ -2988,7 +3036,7 @@
                   "const": "mcp.not_found"
                 },
                 "message": {
-                  "const": "item not found"
+                  "const": "No such profile, proxy, tab or other item: list them first with ant0_profiles_list, ant0_proxies_list or ant0_tabs and use an id from the result."
                 }
               },
               "required": [
@@ -3004,7 +3052,7 @@
                   "const": "mcp.upstream"
                 },
                 "message": {
-                  "const": "local daemon request failed"
+                  "const": "The Ant0 app could not complete this request: check the input and the current state, then retry once; if it fails again, ask the user to check the Ant0 app."
                 }
               },
               "required": [
@@ -3756,7 +3804,7 @@
                   "const": "mcp.arguments"
                 },
                 "message": {
-                  "const": "invalid tool arguments"
+                  "const": "The tool arguments are invalid: check the tool's input schema (names, types, required fields and limits) and retry."
                 }
               },
               "required": [
@@ -3772,7 +3820,7 @@
                   "const": "mcp.unknown_tool"
                 },
                 "message": {
-                  "const": "unknown tool"
+                  "const": "No tool has that name: use a name from the tools list."
                 }
               },
               "required": [
@@ -4074,7 +4122,7 @@
                   "const": "mcp.unavailable"
                 },
                 "message": {
-                  "const": "local daemon unavailable"
+                  "const": "The Ant0 desktop app (its local service) is not running or not reachable: ask the user to open the Ant0 app, then retry. If --home or ANT0_HOME is set it must point at the app's data folder (default ~/.local/share/ant0 on Linux, %LOCALAPPDATA%\\Ant0 on Windows)."
                 }
               },
               "required": [
@@ -4090,7 +4138,7 @@
                   "const": "mcp.unauthorized"
                 },
                 "message": {
-                  "const": "local daemon authorization required"
+                  "const": "The Ant0 app did not accept this adapter's credential: restart this MCP server; if it still fails, ask the user to open the Ant0 app."
                 }
               },
               "required": [
@@ -4106,7 +4154,23 @@
                   "const": "mcp.forbidden"
                 },
                 "message": {
-                  "const": "local daemon denied this request"
+                  "const": "The Ant0 app refused this request for this connection or item: do not retry it unchanged; ask the user."
+                }
+              },
+              "required": [
+                "error",
+                "message"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "error": {
+                  "const": "mcp.plan_inactive"
+                },
+                "message": {
+                  "const": "The Ant0 plan is not active (lapsed or over its limits), so this is refused: ask the user to check their plan in the Ant0 app."
                 }
               },
               "required": [
@@ -4122,7 +4186,7 @@
                   "const": "mcp.not_found"
                 },
                 "message": {
-                  "const": "item not found"
+                  "const": "No such profile, proxy, tab or other item: list them first with ant0_profiles_list, ant0_proxies_list or ant0_tabs and use an id from the result."
                 }
               },
               "required": [
@@ -4138,7 +4202,7 @@
                   "const": "mcp.upstream"
                 },
                 "message": {
-                  "const": "local daemon request failed"
+                  "const": "The Ant0 app could not complete this request: check the input and the current state, then retry once; if it fails again, ask the user to check the Ant0 app."
                 }
               },
               "required": [
@@ -4890,7 +4954,7 @@
                   "const": "mcp.arguments"
                 },
                 "message": {
-                  "const": "invalid tool arguments"
+                  "const": "The tool arguments are invalid: check the tool's input schema (names, types, required fields and limits) and retry."
                 }
               },
               "required": [
@@ -4906,7 +4970,7 @@
                   "const": "mcp.unknown_tool"
                 },
                 "message": {
-                  "const": "unknown tool"
+                  "const": "No tool has that name: use a name from the tools list."
                 }
               },
               "required": [
@@ -5340,7 +5404,7 @@
                   "const": "mcp.unavailable"
                 },
                 "message": {
-                  "const": "local daemon unavailable"
+                  "const": "The Ant0 desktop app (its local service) is not running or not reachable: ask the user to open the Ant0 app, then retry. If --home or ANT0_HOME is set it must point at the app's data folder (default ~/.local/share/ant0 on Linux, %LOCALAPPDATA%\\Ant0 on Windows)."
                 }
               },
               "required": [
@@ -5356,7 +5420,7 @@
                   "const": "mcp.unauthorized"
                 },
                 "message": {
-                  "const": "local daemon authorization required"
+                  "const": "The Ant0 app did not accept this adapter's credential: restart this MCP server; if it still fails, ask the user to open the Ant0 app."
                 }
               },
               "required": [
@@ -5372,7 +5436,23 @@
                   "const": "mcp.forbidden"
                 },
                 "message": {
-                  "const": "local daemon denied this request"
+                  "const": "The Ant0 app refused this request for this connection or item: do not retry it unchanged; ask the user."
+                }
+              },
+              "required": [
+                "error",
+                "message"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "error": {
+                  "const": "mcp.plan_inactive"
+                },
+                "message": {
+                  "const": "The Ant0 plan is not active (lapsed or over its limits), so this is refused: ask the user to check their plan in the Ant0 app."
                 }
               },
               "required": [
@@ -5388,7 +5468,7 @@
                   "const": "mcp.not_found"
                 },
                 "message": {
-                  "const": "item not found"
+                  "const": "No such profile, proxy, tab or other item: list them first with ant0_profiles_list, ant0_proxies_list or ant0_tabs and use an id from the result."
                 }
               },
               "required": [
@@ -5404,7 +5484,7 @@
                   "const": "mcp.upstream"
                 },
                 "message": {
-                  "const": "local daemon request failed"
+                  "const": "The Ant0 app could not complete this request: check the input and the current state, then retry once; if it fails again, ask the user to check the Ant0 app."
                 }
               },
               "required": [
@@ -6156,7 +6236,7 @@
                   "const": "mcp.arguments"
                 },
                 "message": {
-                  "const": "invalid tool arguments"
+                  "const": "The tool arguments are invalid: check the tool's input schema (names, types, required fields and limits) and retry."
                 }
               },
               "required": [
@@ -6172,7 +6252,7 @@
                   "const": "mcp.unknown_tool"
                 },
                 "message": {
-                  "const": "unknown tool"
+                  "const": "No tool has that name: use a name from the tools list."
                 }
               },
               "required": [
@@ -6539,7 +6619,7 @@
                   "const": "mcp.unavailable"
                 },
                 "message": {
-                  "const": "local daemon unavailable"
+                  "const": "The Ant0 desktop app (its local service) is not running or not reachable: ask the user to open the Ant0 app, then retry. If --home or ANT0_HOME is set it must point at the app's data folder (default ~/.local/share/ant0 on Linux, %LOCALAPPDATA%\\Ant0 on Windows)."
                 }
               },
               "required": [
@@ -6555,7 +6635,7 @@
                   "const": "mcp.unauthorized"
                 },
                 "message": {
-                  "const": "local daemon authorization required"
+                  "const": "The Ant0 app did not accept this adapter's credential: restart this MCP server; if it still fails, ask the user to open the Ant0 app."
                 }
               },
               "required": [
@@ -6571,7 +6651,23 @@
                   "const": "mcp.forbidden"
                 },
                 "message": {
-                  "const": "local daemon denied this request"
+                  "const": "The Ant0 app refused this request for this connection or item: do not retry it unchanged; ask the user."
+                }
+              },
+              "required": [
+                "error",
+                "message"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "error": {
+                  "const": "mcp.plan_inactive"
+                },
+                "message": {
+                  "const": "The Ant0 plan is not active (lapsed or over its limits), so this is refused: ask the user to check their plan in the Ant0 app."
                 }
               },
               "required": [
@@ -6587,7 +6683,7 @@
                   "const": "mcp.not_found"
                 },
                 "message": {
-                  "const": "item not found"
+                  "const": "No such profile, proxy, tab or other item: list them first with ant0_profiles_list, ant0_proxies_list or ant0_tabs and use an id from the result."
                 }
               },
               "required": [
@@ -6603,7 +6699,7 @@
                   "const": "mcp.upstream"
                 },
                 "message": {
-                  "const": "local daemon request failed"
+                  "const": "The Ant0 app could not complete this request: check the input and the current state, then retry once; if it fails again, ask the user to check the Ant0 app."
                 }
               },
               "required": [
@@ -7355,7 +7451,7 @@
                   "const": "mcp.arguments"
                 },
                 "message": {
-                  "const": "invalid tool arguments"
+                  "const": "The tool arguments are invalid: check the tool's input schema (names, types, required fields and limits) and retry."
                 }
               },
               "required": [
@@ -7371,7 +7467,7 @@
                   "const": "mcp.unknown_tool"
                 },
                 "message": {
-                  "const": "unknown tool"
+                  "const": "No tool has that name: use a name from the tools list."
                 }
               },
               "required": [
@@ -7616,7 +7712,7 @@
                   "const": "mcp.unavailable"
                 },
                 "message": {
-                  "const": "local daemon unavailable"
+                  "const": "The Ant0 desktop app (its local service) is not running or not reachable: ask the user to open the Ant0 app, then retry. If --home or ANT0_HOME is set it must point at the app's data folder (default ~/.local/share/ant0 on Linux, %LOCALAPPDATA%\\Ant0 on Windows)."
                 }
               },
               "required": [
@@ -7632,7 +7728,7 @@
                   "const": "mcp.unauthorized"
                 },
                 "message": {
-                  "const": "local daemon authorization required"
+                  "const": "The Ant0 app did not accept this adapter's credential: restart this MCP server; if it still fails, ask the user to open the Ant0 app."
                 }
               },
               "required": [
@@ -7648,7 +7744,23 @@
                   "const": "mcp.forbidden"
                 },
                 "message": {
-                  "const": "local daemon denied this request"
+                  "const": "The Ant0 app refused this request for this connection or item: do not retry it unchanged; ask the user."
+                }
+              },
+              "required": [
+                "error",
+                "message"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "error": {
+                  "const": "mcp.plan_inactive"
+                },
+                "message": {
+                  "const": "The Ant0 plan is not active (lapsed or over its limits), so this is refused: ask the user to check their plan in the Ant0 app."
                 }
               },
               "required": [
@@ -7664,7 +7776,7 @@
                   "const": "mcp.not_found"
                 },
                 "message": {
-                  "const": "item not found"
+                  "const": "No such profile, proxy, tab or other item: list them first with ant0_profiles_list, ant0_proxies_list or ant0_tabs and use an id from the result."
                 }
               },
               "required": [
@@ -7680,7 +7792,7 @@
                   "const": "mcp.upstream"
                 },
                 "message": {
-                  "const": "local daemon request failed"
+                  "const": "The Ant0 app could not complete this request: check the input and the current state, then retry once; if it fails again, ask the user to check the Ant0 app."
                 }
               },
               "required": [
@@ -8432,7 +8544,7 @@
                   "const": "mcp.arguments"
                 },
                 "message": {
-                  "const": "invalid tool arguments"
+                  "const": "The tool arguments are invalid: check the tool's input schema (names, types, required fields and limits) and retry."
                 }
               },
               "required": [
@@ -8448,7 +8560,7 @@
                   "const": "mcp.unknown_tool"
                 },
                 "message": {
-                  "const": "unknown tool"
+                  "const": "No tool has that name: use a name from the tools list."
                 }
               },
               "required": [
@@ -8693,7 +8805,7 @@
                   "const": "mcp.unavailable"
                 },
                 "message": {
-                  "const": "local daemon unavailable"
+                  "const": "The Ant0 desktop app (its local service) is not running or not reachable: ask the user to open the Ant0 app, then retry. If --home or ANT0_HOME is set it must point at the app's data folder (default ~/.local/share/ant0 on Linux, %LOCALAPPDATA%\\Ant0 on Windows)."
                 }
               },
               "required": [
@@ -8709,7 +8821,7 @@
                   "const": "mcp.unauthorized"
                 },
                 "message": {
-                  "const": "local daemon authorization required"
+                  "const": "The Ant0 app did not accept this adapter's credential: restart this MCP server; if it still fails, ask the user to open the Ant0 app."
                 }
               },
               "required": [
@@ -8725,7 +8837,23 @@
                   "const": "mcp.forbidden"
                 },
                 "message": {
-                  "const": "local daemon denied this request"
+                  "const": "The Ant0 app refused this request for this connection or item: do not retry it unchanged; ask the user."
+                }
+              },
+              "required": [
+                "error",
+                "message"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "error": {
+                  "const": "mcp.plan_inactive"
+                },
+                "message": {
+                  "const": "The Ant0 plan is not active (lapsed or over its limits), so this is refused: ask the user to check their plan in the Ant0 app."
                 }
               },
               "required": [
@@ -8741,7 +8869,7 @@
                   "const": "mcp.not_found"
                 },
                 "message": {
-                  "const": "item not found"
+                  "const": "No such profile, proxy, tab or other item: list them first with ant0_profiles_list, ant0_proxies_list or ant0_tabs and use an id from the result."
                 }
               },
               "required": [
@@ -8757,7 +8885,7 @@
                   "const": "mcp.upstream"
                 },
                 "message": {
-                  "const": "local daemon request failed"
+                  "const": "The Ant0 app could not complete this request: check the input and the current state, then retry once; if it fails again, ask the user to check the Ant0 app."
                 }
               },
               "required": [
@@ -9509,7 +9637,7 @@
                   "const": "mcp.arguments"
                 },
                 "message": {
-                  "const": "invalid tool arguments"
+                  "const": "The tool arguments are invalid: check the tool's input schema (names, types, required fields and limits) and retry."
                 }
               },
               "required": [
@@ -9525,7 +9653,7 @@
                   "const": "mcp.unknown_tool"
                 },
                 "message": {
-                  "const": "unknown tool"
+                  "const": "No tool has that name: use a name from the tools list."
                 }
               },
               "required": [
@@ -9765,7 +9893,7 @@
                   "const": "mcp.unavailable"
                 },
                 "message": {
-                  "const": "local daemon unavailable"
+                  "const": "The Ant0 desktop app (its local service) is not running or not reachable: ask the user to open the Ant0 app, then retry. If --home or ANT0_HOME is set it must point at the app's data folder (default ~/.local/share/ant0 on Linux, %LOCALAPPDATA%\\Ant0 on Windows)."
                 }
               },
               "required": [
@@ -9781,7 +9909,7 @@
                   "const": "mcp.unauthorized"
                 },
                 "message": {
-                  "const": "local daemon authorization required"
+                  "const": "The Ant0 app did not accept this adapter's credential: restart this MCP server; if it still fails, ask the user to open the Ant0 app."
                 }
               },
               "required": [
@@ -9797,7 +9925,23 @@
                   "const": "mcp.forbidden"
                 },
                 "message": {
-                  "const": "local daemon denied this request"
+                  "const": "The Ant0 app refused this request for this connection or item: do not retry it unchanged; ask the user."
+                }
+              },
+              "required": [
+                "error",
+                "message"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "error": {
+                  "const": "mcp.plan_inactive"
+                },
+                "message": {
+                  "const": "The Ant0 plan is not active (lapsed or over its limits), so this is refused: ask the user to check their plan in the Ant0 app."
                 }
               },
               "required": [
@@ -9813,7 +9957,7 @@
                   "const": "mcp.not_found"
                 },
                 "message": {
-                  "const": "item not found"
+                  "const": "No such profile, proxy, tab or other item: list them first with ant0_profiles_list, ant0_proxies_list or ant0_tabs and use an id from the result."
                 }
               },
               "required": [
@@ -9829,7 +9973,7 @@
                   "const": "mcp.upstream"
                 },
                 "message": {
-                  "const": "local daemon request failed"
+                  "const": "The Ant0 app could not complete this request: check the input and the current state, then retry once; if it fails again, ask the user to check the Ant0 app."
                 }
               },
               "required": [
@@ -10581,7 +10725,7 @@
                   "const": "mcp.arguments"
                 },
                 "message": {
-                  "const": "invalid tool arguments"
+                  "const": "The tool arguments are invalid: check the tool's input schema (names, types, required fields and limits) and retry."
                 }
               },
               "required": [
@@ -10597,7 +10741,7 @@
                   "const": "mcp.unknown_tool"
                 },
                 "message": {
-                  "const": "unknown tool"
+                  "const": "No tool has that name: use a name from the tools list."
                 }
               },
               "required": [
@@ -10936,7 +11080,7 @@
                   "const": "mcp.unavailable"
                 },
                 "message": {
-                  "const": "local daemon unavailable"
+                  "const": "The Ant0 desktop app (its local service) is not running or not reachable: ask the user to open the Ant0 app, then retry. If --home or ANT0_HOME is set it must point at the app's data folder (default ~/.local/share/ant0 on Linux, %LOCALAPPDATA%\\Ant0 on Windows)."
                 }
               },
               "required": [
@@ -10952,7 +11096,7 @@
                   "const": "mcp.unauthorized"
                 },
                 "message": {
-                  "const": "local daemon authorization required"
+                  "const": "The Ant0 app did not accept this adapter's credential: restart this MCP server; if it still fails, ask the user to open the Ant0 app."
                 }
               },
               "required": [
@@ -10968,7 +11112,23 @@
                   "const": "mcp.forbidden"
                 },
                 "message": {
-                  "const": "local daemon denied this request"
+                  "const": "The Ant0 app refused this request for this connection or item: do not retry it unchanged; ask the user."
+                }
+              },
+              "required": [
+                "error",
+                "message"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "error": {
+                  "const": "mcp.plan_inactive"
+                },
+                "message": {
+                  "const": "The Ant0 plan is not active (lapsed or over its limits), so this is refused: ask the user to check their plan in the Ant0 app."
                 }
               },
               "required": [
@@ -10984,7 +11144,7 @@
                   "const": "mcp.not_found"
                 },
                 "message": {
-                  "const": "item not found"
+                  "const": "No such profile, proxy, tab or other item: list them first with ant0_profiles_list, ant0_proxies_list or ant0_tabs and use an id from the result."
                 }
               },
               "required": [
@@ -11000,7 +11160,7 @@
                   "const": "mcp.upstream"
                 },
                 "message": {
-                  "const": "local daemon request failed"
+                  "const": "The Ant0 app could not complete this request: check the input and the current state, then retry once; if it fails again, ask the user to check the Ant0 app."
                 }
               },
               "required": [
@@ -11752,7 +11912,7 @@
                   "const": "mcp.arguments"
                 },
                 "message": {
-                  "const": "invalid tool arguments"
+                  "const": "The tool arguments are invalid: check the tool's input schema (names, types, required fields and limits) and retry."
                 }
               },
               "required": [
@@ -11768,7 +11928,7 @@
                   "const": "mcp.unknown_tool"
                 },
                 "message": {
-                  "const": "unknown tool"
+                  "const": "No tool has that name: use a name from the tools list."
                 }
               },
               "required": [
@@ -12027,7 +12187,7 @@
                   "const": "mcp.unavailable"
                 },
                 "message": {
-                  "const": "local daemon unavailable"
+                  "const": "The Ant0 desktop app (its local service) is not running or not reachable: ask the user to open the Ant0 app, then retry. If --home or ANT0_HOME is set it must point at the app's data folder (default ~/.local/share/ant0 on Linux, %LOCALAPPDATA%\\Ant0 on Windows)."
                 }
               },
               "required": [
@@ -12043,7 +12203,7 @@
                   "const": "mcp.unauthorized"
                 },
                 "message": {
-                  "const": "local daemon authorization required"
+                  "const": "The Ant0 app did not accept this adapter's credential: restart this MCP server; if it still fails, ask the user to open the Ant0 app."
                 }
               },
               "required": [
@@ -12059,7 +12219,23 @@
                   "const": "mcp.forbidden"
                 },
                 "message": {
-                  "const": "local daemon denied this request"
+                  "const": "The Ant0 app refused this request for this connection or item: do not retry it unchanged; ask the user."
+                }
+              },
+              "required": [
+                "error",
+                "message"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "error": {
+                  "const": "mcp.plan_inactive"
+                },
+                "message": {
+                  "const": "The Ant0 plan is not active (lapsed or over its limits), so this is refused: ask the user to check their plan in the Ant0 app."
                 }
               },
               "required": [
@@ -12075,7 +12251,7 @@
                   "const": "mcp.not_found"
                 },
                 "message": {
-                  "const": "item not found"
+                  "const": "No such profile, proxy, tab or other item: list them first with ant0_profiles_list, ant0_proxies_list or ant0_tabs and use an id from the result."
                 }
               },
               "required": [
@@ -12091,7 +12267,7 @@
                   "const": "mcp.upstream"
                 },
                 "message": {
-                  "const": "local daemon request failed"
+                  "const": "The Ant0 app could not complete this request: check the input and the current state, then retry once; if it fails again, ask the user to check the Ant0 app."
                 }
               },
               "required": [
@@ -12843,7 +13019,7 @@
                   "const": "mcp.arguments"
                 },
                 "message": {
-                  "const": "invalid tool arguments"
+                  "const": "The tool arguments are invalid: check the tool's input schema (names, types, required fields and limits) and retry."
                 }
               },
               "required": [
@@ -12859,7 +13035,7 @@
                   "const": "mcp.unknown_tool"
                 },
                 "message": {
-                  "const": "unknown tool"
+                  "const": "No tool has that name: use a name from the tools list."
                 }
               },
               "required": [
@@ -13140,7 +13316,7 @@
                   "const": "mcp.unavailable"
                 },
                 "message": {
-                  "const": "local daemon unavailable"
+                  "const": "The Ant0 desktop app (its local service) is not running or not reachable: ask the user to open the Ant0 app, then retry. If --home or ANT0_HOME is set it must point at the app's data folder (default ~/.local/share/ant0 on Linux, %LOCALAPPDATA%\\Ant0 on Windows)."
                 }
               },
               "required": [
@@ -13156,7 +13332,7 @@
                   "const": "mcp.unauthorized"
                 },
                 "message": {
-                  "const": "local daemon authorization required"
+                  "const": "The Ant0 app did not accept this adapter's credential: restart this MCP server; if it still fails, ask the user to open the Ant0 app."
                 }
               },
               "required": [
@@ -13172,7 +13348,23 @@
                   "const": "mcp.forbidden"
                 },
                 "message": {
-                  "const": "local daemon denied this request"
+                  "const": "The Ant0 app refused this request for this connection or item: do not retry it unchanged; ask the user."
+                }
+              },
+              "required": [
+                "error",
+                "message"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "error": {
+                  "const": "mcp.plan_inactive"
+                },
+                "message": {
+                  "const": "The Ant0 plan is not active (lapsed or over its limits), so this is refused: ask the user to check their plan in the Ant0 app."
                 }
               },
               "required": [
@@ -13188,7 +13380,7 @@
                   "const": "mcp.not_found"
                 },
                 "message": {
-                  "const": "item not found"
+                  "const": "No such profile, proxy, tab or other item: list them first with ant0_profiles_list, ant0_proxies_list or ant0_tabs and use an id from the result."
                 }
               },
               "required": [
@@ -13204,7 +13396,7 @@
                   "const": "mcp.upstream"
                 },
                 "message": {
-                  "const": "local daemon request failed"
+                  "const": "The Ant0 app could not complete this request: check the input and the current state, then retry once; if it fails again, ask the user to check the Ant0 app."
                 }
               },
               "required": [
@@ -13956,7 +14148,7 @@
                   "const": "mcp.arguments"
                 },
                 "message": {
-                  "const": "invalid tool arguments"
+                  "const": "The tool arguments are invalid: check the tool's input schema (names, types, required fields and limits) and retry."
                 }
               },
               "required": [
@@ -13972,7 +14164,7 @@
                   "const": "mcp.unknown_tool"
                 },
                 "message": {
-                  "const": "unknown tool"
+                  "const": "No tool has that name: use a name from the tools list."
                 }
               },
               "required": [
@@ -14230,7 +14422,7 @@
                   "const": "mcp.unavailable"
                 },
                 "message": {
-                  "const": "local daemon unavailable"
+                  "const": "The Ant0 desktop app (its local service) is not running or not reachable: ask the user to open the Ant0 app, then retry. If --home or ANT0_HOME is set it must point at the app's data folder (default ~/.local/share/ant0 on Linux, %LOCALAPPDATA%\\Ant0 on Windows)."
                 }
               },
               "required": [
@@ -14246,7 +14438,7 @@
                   "const": "mcp.unauthorized"
                 },
                 "message": {
-                  "const": "local daemon authorization required"
+                  "const": "The Ant0 app did not accept this adapter's credential: restart this MCP server; if it still fails, ask the user to open the Ant0 app."
                 }
               },
               "required": [
@@ -14262,7 +14454,23 @@
                   "const": "mcp.forbidden"
                 },
                 "message": {
-                  "const": "local daemon denied this request"
+                  "const": "The Ant0 app refused this request for this connection or item: do not retry it unchanged; ask the user."
+                }
+              },
+              "required": [
+                "error",
+                "message"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "error": {
+                  "const": "mcp.plan_inactive"
+                },
+                "message": {
+                  "const": "The Ant0 plan is not active (lapsed or over its limits), so this is refused: ask the user to check their plan in the Ant0 app."
                 }
               },
               "required": [
@@ -14278,7 +14486,7 @@
                   "const": "mcp.not_found"
                 },
                 "message": {
-                  "const": "item not found"
+                  "const": "No such profile, proxy, tab or other item: list them first with ant0_profiles_list, ant0_proxies_list or ant0_tabs and use an id from the result."
                 }
               },
               "required": [
@@ -14294,7 +14502,7 @@
                   "const": "mcp.upstream"
                 },
                 "message": {
-                  "const": "local daemon request failed"
+                  "const": "The Ant0 app could not complete this request: check the input and the current state, then retry once; if it fails again, ask the user to check the Ant0 app."
                 }
               },
               "required": [
@@ -15046,7 +15254,7 @@
                   "const": "mcp.arguments"
                 },
                 "message": {
-                  "const": "invalid tool arguments"
+                  "const": "The tool arguments are invalid: check the tool's input schema (names, types, required fields and limits) and retry."
                 }
               },
               "required": [
@@ -15062,7 +15270,7 @@
                   "const": "mcp.unknown_tool"
                 },
                 "message": {
-                  "const": "unknown tool"
+                  "const": "No tool has that name: use a name from the tools list."
                 }
               },
               "required": [
@@ -15345,7 +15553,7 @@
                   "const": "mcp.unavailable"
                 },
                 "message": {
-                  "const": "local daemon unavailable"
+                  "const": "The Ant0 desktop app (its local service) is not running or not reachable: ask the user to open the Ant0 app, then retry. If --home or ANT0_HOME is set it must point at the app's data folder (default ~/.local/share/ant0 on Linux, %LOCALAPPDATA%\\Ant0 on Windows)."
                 }
               },
               "required": [
@@ -15361,7 +15569,7 @@
                   "const": "mcp.unauthorized"
                 },
                 "message": {
-                  "const": "local daemon authorization required"
+                  "const": "The Ant0 app did not accept this adapter's credential: restart this MCP server; if it still fails, ask the user to open the Ant0 app."
                 }
               },
               "required": [
@@ -15377,7 +15585,23 @@
                   "const": "mcp.forbidden"
                 },
                 "message": {
-                  "const": "local daemon denied this request"
+                  "const": "The Ant0 app refused this request for this connection or item: do not retry it unchanged; ask the user."
+                }
+              },
+              "required": [
+                "error",
+                "message"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "error": {
+                  "const": "mcp.plan_inactive"
+                },
+                "message": {
+                  "const": "The Ant0 plan is not active (lapsed or over its limits), so this is refused: ask the user to check their plan in the Ant0 app."
                 }
               },
               "required": [
@@ -15393,7 +15617,7 @@
                   "const": "mcp.not_found"
                 },
                 "message": {
-                  "const": "item not found"
+                  "const": "No such profile, proxy, tab or other item: list them first with ant0_profiles_list, ant0_proxies_list or ant0_tabs and use an id from the result."
                 }
               },
               "required": [
@@ -15409,7 +15633,7 @@
                   "const": "mcp.upstream"
                 },
                 "message": {
-                  "const": "local daemon request failed"
+                  "const": "The Ant0 app could not complete this request: check the input and the current state, then retry once; if it fails again, ask the user to check the Ant0 app."
                 }
               },
               "required": [
@@ -16161,7 +16385,7 @@
                   "const": "mcp.arguments"
                 },
                 "message": {
-                  "const": "invalid tool arguments"
+                  "const": "The tool arguments are invalid: check the tool's input schema (names, types, required fields and limits) and retry."
                 }
               },
               "required": [
@@ -16177,7 +16401,7 @@
                   "const": "mcp.unknown_tool"
                 },
                 "message": {
-                  "const": "unknown tool"
+                  "const": "No tool has that name: use a name from the tools list."
                 }
               },
               "required": [
@@ -16440,7 +16664,7 @@
                   "const": "mcp.unavailable"
                 },
                 "message": {
-                  "const": "local daemon unavailable"
+                  "const": "The Ant0 desktop app (its local service) is not running or not reachable: ask the user to open the Ant0 app, then retry. If --home or ANT0_HOME is set it must point at the app's data folder (default ~/.local/share/ant0 on Linux, %LOCALAPPDATA%\\Ant0 on Windows)."
                 }
               },
               "required": [
@@ -16456,7 +16680,7 @@
                   "const": "mcp.unauthorized"
                 },
                 "message": {
-                  "const": "local daemon authorization required"
+                  "const": "The Ant0 app did not accept this adapter's credential: restart this MCP server; if it still fails, ask the user to open the Ant0 app."
                 }
               },
               "required": [
@@ -16472,7 +16696,23 @@
                   "const": "mcp.forbidden"
                 },
                 "message": {
-                  "const": "local daemon denied this request"
+                  "const": "The Ant0 app refused this request for this connection or item: do not retry it unchanged; ask the user."
+                }
+              },
+              "required": [
+                "error",
+                "message"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "error": {
+                  "const": "mcp.plan_inactive"
+                },
+                "message": {
+                  "const": "The Ant0 plan is not active (lapsed or over its limits), so this is refused: ask the user to check their plan in the Ant0 app."
                 }
               },
               "required": [
@@ -16488,7 +16728,7 @@
                   "const": "mcp.not_found"
                 },
                 "message": {
-                  "const": "item not found"
+                  "const": "No such profile, proxy, tab or other item: list them first with ant0_profiles_list, ant0_proxies_list or ant0_tabs and use an id from the result."
                 }
               },
               "required": [
@@ -16504,7 +16744,7 @@
                   "const": "mcp.upstream"
                 },
                 "message": {
-                  "const": "local daemon request failed"
+                  "const": "The Ant0 app could not complete this request: check the input and the current state, then retry once; if it fails again, ask the user to check the Ant0 app."
                 }
               },
               "required": [
@@ -17256,7 +17496,7 @@
                   "const": "mcp.arguments"
                 },
                 "message": {
-                  "const": "invalid tool arguments"
+                  "const": "The tool arguments are invalid: check the tool's input schema (names, types, required fields and limits) and retry."
                 }
               },
               "required": [
@@ -17272,7 +17512,7 @@
                   "const": "mcp.unknown_tool"
                 },
                 "message": {
-                  "const": "unknown tool"
+                  "const": "No tool has that name: use a name from the tools list."
                 }
               },
               "required": [
@@ -17567,7 +17807,7 @@
                   "const": "mcp.unavailable"
                 },
                 "message": {
-                  "const": "local daemon unavailable"
+                  "const": "The Ant0 desktop app (its local service) is not running or not reachable: ask the user to open the Ant0 app, then retry. If --home or ANT0_HOME is set it must point at the app's data folder (default ~/.local/share/ant0 on Linux, %LOCALAPPDATA%\\Ant0 on Windows)."
                 }
               },
               "required": [
@@ -17583,7 +17823,7 @@
                   "const": "mcp.unauthorized"
                 },
                 "message": {
-                  "const": "local daemon authorization required"
+                  "const": "The Ant0 app did not accept this adapter's credential: restart this MCP server; if it still fails, ask the user to open the Ant0 app."
                 }
               },
               "required": [
@@ -17599,7 +17839,23 @@
                   "const": "mcp.forbidden"
                 },
                 "message": {
-                  "const": "local daemon denied this request"
+                  "const": "The Ant0 app refused this request for this connection or item: do not retry it unchanged; ask the user."
+                }
+              },
+              "required": [
+                "error",
+                "message"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "error": {
+                  "const": "mcp.plan_inactive"
+                },
+                "message": {
+                  "const": "The Ant0 plan is not active (lapsed or over its limits), so this is refused: ask the user to check their plan in the Ant0 app."
                 }
               },
               "required": [
@@ -17615,7 +17871,7 @@
                   "const": "mcp.not_found"
                 },
                 "message": {
-                  "const": "item not found"
+                  "const": "No such profile, proxy, tab or other item: list them first with ant0_profiles_list, ant0_proxies_list or ant0_tabs and use an id from the result."
                 }
               },
               "required": [
@@ -17631,7 +17887,7 @@
                   "const": "mcp.upstream"
                 },
                 "message": {
-                  "const": "local daemon request failed"
+                  "const": "The Ant0 app could not complete this request: check the input and the current state, then retry once; if it fails again, ask the user to check the Ant0 app."
                 }
               },
               "required": [
@@ -18383,7 +18639,7 @@
                   "const": "mcp.arguments"
                 },
                 "message": {
-                  "const": "invalid tool arguments"
+                  "const": "The tool arguments are invalid: check the tool's input schema (names, types, required fields and limits) and retry."
                 }
               },
               "required": [
@@ -18399,7 +18655,7 @@
                   "const": "mcp.unknown_tool"
                 },
                 "message": {
-                  "const": "unknown tool"
+                  "const": "No tool has that name: use a name from the tools list."
                 }
               },
               "required": [
@@ -18713,7 +18969,7 @@
                   "const": "mcp.unavailable"
                 },
                 "message": {
-                  "const": "local daemon unavailable"
+                  "const": "The Ant0 desktop app (its local service) is not running or not reachable: ask the user to open the Ant0 app, then retry. If --home or ANT0_HOME is set it must point at the app's data folder (default ~/.local/share/ant0 on Linux, %LOCALAPPDATA%\\Ant0 on Windows)."
                 }
               },
               "required": [
@@ -18729,7 +18985,7 @@
                   "const": "mcp.unauthorized"
                 },
                 "message": {
-                  "const": "local daemon authorization required"
+                  "const": "The Ant0 app did not accept this adapter's credential: restart this MCP server; if it still fails, ask the user to open the Ant0 app."
                 }
               },
               "required": [
@@ -18745,7 +19001,23 @@
                   "const": "mcp.forbidden"
                 },
                 "message": {
-                  "const": "local daemon denied this request"
+                  "const": "The Ant0 app refused this request for this connection or item: do not retry it unchanged; ask the user."
+                }
+              },
+              "required": [
+                "error",
+                "message"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "error": {
+                  "const": "mcp.plan_inactive"
+                },
+                "message": {
+                  "const": "The Ant0 plan is not active (lapsed or over its limits), so this is refused: ask the user to check their plan in the Ant0 app."
                 }
               },
               "required": [
@@ -18761,7 +19033,7 @@
                   "const": "mcp.not_found"
                 },
                 "message": {
-                  "const": "item not found"
+                  "const": "No such profile, proxy, tab or other item: list them first with ant0_profiles_list, ant0_proxies_list or ant0_tabs and use an id from the result."
                 }
               },
               "required": [
@@ -18777,7 +19049,7 @@
                   "const": "mcp.upstream"
                 },
                 "message": {
-                  "const": "local daemon request failed"
+                  "const": "The Ant0 app could not complete this request: check the input and the current state, then retry once; if it fails again, ask the user to check the Ant0 app."
                 }
               },
               "required": [
@@ -19529,7 +19801,7 @@
                   "const": "mcp.arguments"
                 },
                 "message": {
-                  "const": "invalid tool arguments"
+                  "const": "The tool arguments are invalid: check the tool's input schema (names, types, required fields and limits) and retry."
                 }
               },
               "required": [
@@ -19545,7 +19817,7 @@
                   "const": "mcp.unknown_tool"
                 },
                 "message": {
-                  "const": "unknown tool"
+                  "const": "No tool has that name: use a name from the tools list."
                 }
               },
               "required": [
@@ -19841,7 +20113,7 @@
                   "const": "mcp.unavailable"
                 },
                 "message": {
-                  "const": "local daemon unavailable"
+                  "const": "The Ant0 desktop app (its local service) is not running or not reachable: ask the user to open the Ant0 app, then retry. If --home or ANT0_HOME is set it must point at the app's data folder (default ~/.local/share/ant0 on Linux, %LOCALAPPDATA%\\Ant0 on Windows)."
                 }
               },
               "required": [
@@ -19857,7 +20129,7 @@
                   "const": "mcp.unauthorized"
                 },
                 "message": {
-                  "const": "local daemon authorization required"
+                  "const": "The Ant0 app did not accept this adapter's credential: restart this MCP server; if it still fails, ask the user to open the Ant0 app."
                 }
               },
               "required": [
@@ -19873,7 +20145,23 @@
                   "const": "mcp.forbidden"
                 },
                 "message": {
-                  "const": "local daemon denied this request"
+                  "const": "The Ant0 app refused this request for this connection or item: do not retry it unchanged; ask the user."
+                }
+              },
+              "required": [
+                "error",
+                "message"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "error": {
+                  "const": "mcp.plan_inactive"
+                },
+                "message": {
+                  "const": "The Ant0 plan is not active (lapsed or over its limits), so this is refused: ask the user to check their plan in the Ant0 app."
                 }
               },
               "required": [
@@ -19889,7 +20177,7 @@
                   "const": "mcp.not_found"
                 },
                 "message": {
-                  "const": "item not found"
+                  "const": "No such profile, proxy, tab or other item: list them first with ant0_profiles_list, ant0_proxies_list or ant0_tabs and use an id from the result."
                 }
               },
               "required": [
@@ -19905,7 +20193,7 @@
                   "const": "mcp.upstream"
                 },
                 "message": {
-                  "const": "local daemon request failed"
+                  "const": "The Ant0 app could not complete this request: check the input and the current state, then retry once; if it fails again, ask the user to check the Ant0 app."
                 }
               },
               "required": [
@@ -20657,7 +20945,7 @@
                   "const": "mcp.arguments"
                 },
                 "message": {
-                  "const": "invalid tool arguments"
+                  "const": "The tool arguments are invalid: check the tool's input schema (names, types, required fields and limits) and retry."
                 }
               },
               "required": [
@@ -20673,7 +20961,7 @@
                   "const": "mcp.unknown_tool"
                 },
                 "message": {
-                  "const": "unknown tool"
+                  "const": "No tool has that name: use a name from the tools list."
                 }
               },
               "required": [
@@ -20980,7 +21268,7 @@
                   "const": "mcp.unavailable"
                 },
                 "message": {
-                  "const": "local daemon unavailable"
+                  "const": "The Ant0 desktop app (its local service) is not running or not reachable: ask the user to open the Ant0 app, then retry. If --home or ANT0_HOME is set it must point at the app's data folder (default ~/.local/share/ant0 on Linux, %LOCALAPPDATA%\\Ant0 on Windows)."
                 }
               },
               "required": [
@@ -20996,7 +21284,7 @@
                   "const": "mcp.unauthorized"
                 },
                 "message": {
-                  "const": "local daemon authorization required"
+                  "const": "The Ant0 app did not accept this adapter's credential: restart this MCP server; if it still fails, ask the user to open the Ant0 app."
                 }
               },
               "required": [
@@ -21012,7 +21300,23 @@
                   "const": "mcp.forbidden"
                 },
                 "message": {
-                  "const": "local daemon denied this request"
+                  "const": "The Ant0 app refused this request for this connection or item: do not retry it unchanged; ask the user."
+                }
+              },
+              "required": [
+                "error",
+                "message"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "error": {
+                  "const": "mcp.plan_inactive"
+                },
+                "message": {
+                  "const": "The Ant0 plan is not active (lapsed or over its limits), so this is refused: ask the user to check their plan in the Ant0 app."
                 }
               },
               "required": [
@@ -21028,7 +21332,7 @@
                   "const": "mcp.not_found"
                 },
                 "message": {
-                  "const": "item not found"
+                  "const": "No such profile, proxy, tab or other item: list them first with ant0_profiles_list, ant0_proxies_list or ant0_tabs and use an id from the result."
                 }
               },
               "required": [
@@ -21044,7 +21348,7 @@
                   "const": "mcp.upstream"
                 },
                 "message": {
-                  "const": "local daemon request failed"
+                  "const": "The Ant0 app could not complete this request: check the input and the current state, then retry once; if it fails again, ask the user to check the Ant0 app."
                 }
               },
               "required": [
@@ -21796,7 +22100,7 @@
                   "const": "mcp.arguments"
                 },
                 "message": {
-                  "const": "invalid tool arguments"
+                  "const": "The tool arguments are invalid: check the tool's input schema (names, types, required fields and limits) and retry."
                 }
               },
               "required": [
@@ -21812,7 +22116,7 @@
                   "const": "mcp.unknown_tool"
                 },
                 "message": {
-                  "const": "unknown tool"
+                  "const": "No tool has that name: use a name from the tools list."
                 }
               },
               "required": [
@@ -22105,7 +22409,7 @@
                   "const": "mcp.unavailable"
                 },
                 "message": {
-                  "const": "local daemon unavailable"
+                  "const": "The Ant0 desktop app (its local service) is not running or not reachable: ask the user to open the Ant0 app, then retry. If --home or ANT0_HOME is set it must point at the app's data folder (default ~/.local/share/ant0 on Linux, %LOCALAPPDATA%\\Ant0 on Windows)."
                 }
               },
               "required": [
@@ -22121,7 +22425,7 @@
                   "const": "mcp.unauthorized"
                 },
                 "message": {
-                  "const": "local daemon authorization required"
+                  "const": "The Ant0 app did not accept this adapter's credential: restart this MCP server; if it still fails, ask the user to open the Ant0 app."
                 }
               },
               "required": [
@@ -22137,7 +22441,23 @@
                   "const": "mcp.forbidden"
                 },
                 "message": {
-                  "const": "local daemon denied this request"
+                  "const": "The Ant0 app refused this request for this connection or item: do not retry it unchanged; ask the user."
+                }
+              },
+              "required": [
+                "error",
+                "message"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "error": {
+                  "const": "mcp.plan_inactive"
+                },
+                "message": {
+                  "const": "The Ant0 plan is not active (lapsed or over its limits), so this is refused: ask the user to check their plan in the Ant0 app."
                 }
               },
               "required": [
@@ -22153,7 +22473,7 @@
                   "const": "mcp.not_found"
                 },
                 "message": {
-                  "const": "item not found"
+                  "const": "No such profile, proxy, tab or other item: list them first with ant0_profiles_list, ant0_proxies_list or ant0_tabs and use an id from the result."
                 }
               },
               "required": [
@@ -22169,7 +22489,7 @@
                   "const": "mcp.upstream"
                 },
                 "message": {
-                  "const": "local daemon request failed"
+                  "const": "The Ant0 app could not complete this request: check the input and the current state, then retry once; if it fails again, ask the user to check the Ant0 app."
                 }
               },
               "required": [
@@ -22921,7 +23241,7 @@
                   "const": "mcp.arguments"
                 },
                 "message": {
-                  "const": "invalid tool arguments"
+                  "const": "The tool arguments are invalid: check the tool's input schema (names, types, required fields and limits) and retry."
                 }
               },
               "required": [
@@ -22937,7 +23257,7 @@
                   "const": "mcp.unknown_tool"
                 },
                 "message": {
-                  "const": "unknown tool"
+                  "const": "No tool has that name: use a name from the tools list."
                 }
               },
               "required": [
@@ -23234,7 +23554,7 @@
                   "const": "mcp.unavailable"
                 },
                 "message": {
-                  "const": "local daemon unavailable"
+                  "const": "The Ant0 desktop app (its local service) is not running or not reachable: ask the user to open the Ant0 app, then retry. If --home or ANT0_HOME is set it must point at the app's data folder (default ~/.local/share/ant0 on Linux, %LOCALAPPDATA%\\Ant0 on Windows)."
                 }
               },
               "required": [
@@ -23250,7 +23570,7 @@
                   "const": "mcp.unauthorized"
                 },
                 "message": {
-                  "const": "local daemon authorization required"
+                  "const": "The Ant0 app did not accept this adapter's credential: restart this MCP server; if it still fails, ask the user to open the Ant0 app."
                 }
               },
               "required": [
@@ -23266,7 +23586,23 @@
                   "const": "mcp.forbidden"
                 },
                 "message": {
-                  "const": "local daemon denied this request"
+                  "const": "The Ant0 app refused this request for this connection or item: do not retry it unchanged; ask the user."
+                }
+              },
+              "required": [
+                "error",
+                "message"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "error": {
+                  "const": "mcp.plan_inactive"
+                },
+                "message": {
+                  "const": "The Ant0 plan is not active (lapsed or over its limits), so this is refused: ask the user to check their plan in the Ant0 app."
                 }
               },
               "required": [
@@ -23282,7 +23618,7 @@
                   "const": "mcp.not_found"
                 },
                 "message": {
-                  "const": "item not found"
+                  "const": "No such profile, proxy, tab or other item: list them first with ant0_profiles_list, ant0_proxies_list or ant0_tabs and use an id from the result."
                 }
               },
               "required": [
@@ -23298,7 +23634,7 @@
                   "const": "mcp.upstream"
                 },
                 "message": {
-                  "const": "local daemon request failed"
+                  "const": "The Ant0 app could not complete this request: check the input and the current state, then retry once; if it fails again, ask the user to check the Ant0 app."
                 }
               },
               "required": [
@@ -24050,7 +24386,7 @@
                   "const": "mcp.arguments"
                 },
                 "message": {
-                  "const": "invalid tool arguments"
+                  "const": "The tool arguments are invalid: check the tool's input schema (names, types, required fields and limits) and retry."
                 }
               },
               "required": [
@@ -24066,7 +24402,7 @@
                   "const": "mcp.unknown_tool"
                 },
                 "message": {
-                  "const": "unknown tool"
+                  "const": "No tool has that name: use a name from the tools list."
                 }
               },
               "required": [
@@ -24365,7 +24701,7 @@
                   "const": "mcp.unavailable"
                 },
                 "message": {
-                  "const": "local daemon unavailable"
+                  "const": "The Ant0 desktop app (its local service) is not running or not reachable: ask the user to open the Ant0 app, then retry. If --home or ANT0_HOME is set it must point at the app's data folder (default ~/.local/share/ant0 on Linux, %LOCALAPPDATA%\\Ant0 on Windows)."
                 }
               },
               "required": [
@@ -24381,7 +24717,7 @@
                   "const": "mcp.unauthorized"
                 },
                 "message": {
-                  "const": "local daemon authorization required"
+                  "const": "The Ant0 app did not accept this adapter's credential: restart this MCP server; if it still fails, ask the user to open the Ant0 app."
                 }
               },
               "required": [
@@ -24397,7 +24733,23 @@
                   "const": "mcp.forbidden"
                 },
                 "message": {
-                  "const": "local daemon denied this request"
+                  "const": "The Ant0 app refused this request for this connection or item: do not retry it unchanged; ask the user."
+                }
+              },
+              "required": [
+                "error",
+                "message"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "error": {
+                  "const": "mcp.plan_inactive"
+                },
+                "message": {
+                  "const": "The Ant0 plan is not active (lapsed or over its limits), so this is refused: ask the user to check their plan in the Ant0 app."
                 }
               },
               "required": [
@@ -24413,7 +24765,7 @@
                   "const": "mcp.not_found"
                 },
                 "message": {
-                  "const": "item not found"
+                  "const": "No such profile, proxy, tab or other item: list them first with ant0_profiles_list, ant0_proxies_list or ant0_tabs and use an id from the result."
                 }
               },
               "required": [
@@ -24429,7 +24781,7 @@
                   "const": "mcp.upstream"
                 },
                 "message": {
-                  "const": "local daemon request failed"
+                  "const": "The Ant0 app could not complete this request: check the input and the current state, then retry once; if it fails again, ask the user to check the Ant0 app."
                 }
               },
               "required": [
@@ -25181,7 +25533,7 @@
                   "const": "mcp.arguments"
                 },
                 "message": {
-                  "const": "invalid tool arguments"
+                  "const": "The tool arguments are invalid: check the tool's input schema (names, types, required fields and limits) and retry."
                 }
               },
               "required": [
@@ -25197,7 +25549,7 @@
                   "const": "mcp.unknown_tool"
                 },
                 "message": {
-                  "const": "unknown tool"
+                  "const": "No tool has that name: use a name from the tools list."
                 }
               },
               "required": [
@@ -25445,7 +25797,7 @@
                   "const": "mcp.unavailable"
                 },
                 "message": {
-                  "const": "local daemon unavailable"
+                  "const": "The Ant0 desktop app (its local service) is not running or not reachable: ask the user to open the Ant0 app, then retry. If --home or ANT0_HOME is set it must point at the app's data folder (default ~/.local/share/ant0 on Linux, %LOCALAPPDATA%\\Ant0 on Windows)."
                 }
               },
               "required": [
@@ -25461,7 +25813,7 @@
                   "const": "mcp.unauthorized"
                 },
                 "message": {
-                  "const": "local daemon authorization required"
+                  "const": "The Ant0 app did not accept this adapter's credential: restart this MCP server; if it still fails, ask the user to open the Ant0 app."
                 }
               },
               "required": [
@@ -25477,7 +25829,23 @@
                   "const": "mcp.forbidden"
                 },
                 "message": {
-                  "const": "local daemon denied this request"
+                  "const": "The Ant0 app refused this request for this connection or item: do not retry it unchanged; ask the user."
+                }
+              },
+              "required": [
+                "error",
+                "message"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "error": {
+                  "const": "mcp.plan_inactive"
+                },
+                "message": {
+                  "const": "The Ant0 plan is not active (lapsed or over its limits), so this is refused: ask the user to check their plan in the Ant0 app."
                 }
               },
               "required": [
@@ -25493,7 +25861,7 @@
                   "const": "mcp.not_found"
                 },
                 "message": {
-                  "const": "item not found"
+                  "const": "No such profile, proxy, tab or other item: list them first with ant0_profiles_list, ant0_proxies_list or ant0_tabs and use an id from the result."
                 }
               },
               "required": [
@@ -25509,7 +25877,7 @@
                   "const": "mcp.upstream"
                 },
                 "message": {
-                  "const": "local daemon request failed"
+                  "const": "The Ant0 app could not complete this request: check the input and the current state, then retry once; if it fails again, ask the user to check the Ant0 app."
                 }
               },
               "required": [
@@ -26261,7 +26629,7 @@
                   "const": "mcp.arguments"
                 },
                 "message": {
-                  "const": "invalid tool arguments"
+                  "const": "The tool arguments are invalid: check the tool's input schema (names, types, required fields and limits) and retry."
                 }
               },
               "required": [
@@ -26277,7 +26645,7 @@
                   "const": "mcp.unknown_tool"
                 },
                 "message": {
-                  "const": "unknown tool"
+                  "const": "No tool has that name: use a name from the tools list."
                 }
               },
               "required": [
@@ -26549,7 +26917,7 @@
                   "const": "mcp.unavailable"
                 },
                 "message": {
-                  "const": "local daemon unavailable"
+                  "const": "The Ant0 desktop app (its local service) is not running or not reachable: ask the user to open the Ant0 app, then retry. If --home or ANT0_HOME is set it must point at the app's data folder (default ~/.local/share/ant0 on Linux, %LOCALAPPDATA%\\Ant0 on Windows)."
                 }
               },
               "required": [
@@ -26565,7 +26933,7 @@
                   "const": "mcp.unauthorized"
                 },
                 "message": {
-                  "const": "local daemon authorization required"
+                  "const": "The Ant0 app did not accept this adapter's credential: restart this MCP server; if it still fails, ask the user to open the Ant0 app."
                 }
               },
               "required": [
@@ -26581,7 +26949,23 @@
                   "const": "mcp.forbidden"
                 },
                 "message": {
-                  "const": "local daemon denied this request"
+                  "const": "The Ant0 app refused this request for this connection or item: do not retry it unchanged; ask the user."
+                }
+              },
+              "required": [
+                "error",
+                "message"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "error": {
+                  "const": "mcp.plan_inactive"
+                },
+                "message": {
+                  "const": "The Ant0 plan is not active (lapsed or over its limits), so this is refused: ask the user to check their plan in the Ant0 app."
                 }
               },
               "required": [
@@ -26597,7 +26981,7 @@
                   "const": "mcp.not_found"
                 },
                 "message": {
-                  "const": "item not found"
+                  "const": "No such profile, proxy, tab or other item: list them first with ant0_profiles_list, ant0_proxies_list or ant0_tabs and use an id from the result."
                 }
               },
               "required": [
@@ -26613,7 +26997,7 @@
                   "const": "mcp.upstream"
                 },
                 "message": {
-                  "const": "local daemon request failed"
+                  "const": "The Ant0 app could not complete this request: check the input and the current state, then retry once; if it fails again, ask the user to check the Ant0 app."
                 }
               },
               "required": [
@@ -27365,7 +27749,7 @@
                   "const": "mcp.arguments"
                 },
                 "message": {
-                  "const": "invalid tool arguments"
+                  "const": "The tool arguments are invalid: check the tool's input schema (names, types, required fields and limits) and retry."
                 }
               },
               "required": [
@@ -27381,7 +27765,7 @@
                   "const": "mcp.unknown_tool"
                 },
                 "message": {
-                  "const": "unknown tool"
+                  "const": "No tool has that name: use a name from the tools list."
                 }
               },
               "required": [
@@ -27647,7 +28031,7 @@
                   "const": "mcp.unavailable"
                 },
                 "message": {
-                  "const": "local daemon unavailable"
+                  "const": "The Ant0 desktop app (its local service) is not running or not reachable: ask the user to open the Ant0 app, then retry. If --home or ANT0_HOME is set it must point at the app's data folder (default ~/.local/share/ant0 on Linux, %LOCALAPPDATA%\\Ant0 on Windows)."
                 }
               },
               "required": [
@@ -27663,7 +28047,7 @@
                   "const": "mcp.unauthorized"
                 },
                 "message": {
-                  "const": "local daemon authorization required"
+                  "const": "The Ant0 app did not accept this adapter's credential: restart this MCP server; if it still fails, ask the user to open the Ant0 app."
                 }
               },
               "required": [
@@ -27679,7 +28063,23 @@
                   "const": "mcp.forbidden"
                 },
                 "message": {
-                  "const": "local daemon denied this request"
+                  "const": "The Ant0 app refused this request for this connection or item: do not retry it unchanged; ask the user."
+                }
+              },
+              "required": [
+                "error",
+                "message"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "error": {
+                  "const": "mcp.plan_inactive"
+                },
+                "message": {
+                  "const": "The Ant0 plan is not active (lapsed or over its limits), so this is refused: ask the user to check their plan in the Ant0 app."
                 }
               },
               "required": [
@@ -27695,7 +28095,7 @@
                   "const": "mcp.not_found"
                 },
                 "message": {
-                  "const": "item not found"
+                  "const": "No such profile, proxy, tab or other item: list them first with ant0_profiles_list, ant0_proxies_list or ant0_tabs and use an id from the result."
                 }
               },
               "required": [
@@ -27711,7 +28111,7 @@
                   "const": "mcp.upstream"
                 },
                 "message": {
-                  "const": "local daemon request failed"
+                  "const": "The Ant0 app could not complete this request: check the input and the current state, then retry once; if it fails again, ask the user to check the Ant0 app."
                 }
               },
               "required": [
@@ -28463,7 +28863,7 @@
                   "const": "mcp.arguments"
                 },
                 "message": {
-                  "const": "invalid tool arguments"
+                  "const": "The tool arguments are invalid: check the tool's input schema (names, types, required fields and limits) and retry."
                 }
               },
               "required": [
@@ -28479,7 +28879,7 @@
                   "const": "mcp.unknown_tool"
                 },
                 "message": {
-                  "const": "unknown tool"
+                  "const": "No tool has that name: use a name from the tools list."
                 }
               },
               "required": [
@@ -28781,7 +29181,7 @@
                   "const": "mcp.unavailable"
                 },
                 "message": {
-                  "const": "local daemon unavailable"
+                  "const": "The Ant0 desktop app (its local service) is not running or not reachable: ask the user to open the Ant0 app, then retry. If --home or ANT0_HOME is set it must point at the app's data folder (default ~/.local/share/ant0 on Linux, %LOCALAPPDATA%\\Ant0 on Windows)."
                 }
               },
               "required": [
@@ -28797,7 +29197,7 @@
                   "const": "mcp.unauthorized"
                 },
                 "message": {
-                  "const": "local daemon authorization required"
+                  "const": "The Ant0 app did not accept this adapter's credential: restart this MCP server; if it still fails, ask the user to open the Ant0 app."
                 }
               },
               "required": [
@@ -28813,7 +29213,23 @@
                   "const": "mcp.forbidden"
                 },
                 "message": {
-                  "const": "local daemon denied this request"
+                  "const": "The Ant0 app refused this request for this connection or item: do not retry it unchanged; ask the user."
+                }
+              },
+              "required": [
+                "error",
+                "message"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "error": {
+                  "const": "mcp.plan_inactive"
+                },
+                "message": {
+                  "const": "The Ant0 plan is not active (lapsed or over its limits), so this is refused: ask the user to check their plan in the Ant0 app."
                 }
               },
               "required": [
@@ -28829,7 +29245,7 @@
                   "const": "mcp.not_found"
                 },
                 "message": {
-                  "const": "item not found"
+                  "const": "No such profile, proxy, tab or other item: list them first with ant0_profiles_list, ant0_proxies_list or ant0_tabs and use an id from the result."
                 }
               },
               "required": [
@@ -28845,7 +29261,7 @@
                   "const": "mcp.upstream"
                 },
                 "message": {
-                  "const": "local daemon request failed"
+                  "const": "The Ant0 app could not complete this request: check the input and the current state, then retry once; if it fails again, ask the user to check the Ant0 app."
                 }
               },
               "required": [
@@ -29597,7 +30013,7 @@
                   "const": "mcp.arguments"
                 },
                 "message": {
-                  "const": "invalid tool arguments"
+                  "const": "The tool arguments are invalid: check the tool's input schema (names, types, required fields and limits) and retry."
                 }
               },
               "required": [
@@ -29613,7 +30029,7 @@
                   "const": "mcp.unknown_tool"
                 },
                 "message": {
-                  "const": "unknown tool"
+                  "const": "No tool has that name: use a name from the tools list."
                 }
               },
               "required": [
@@ -29935,7 +30351,7 @@
                   "const": "mcp.unavailable"
                 },
                 "message": {
-                  "const": "local daemon unavailable"
+                  "const": "The Ant0 desktop app (its local service) is not running or not reachable: ask the user to open the Ant0 app, then retry. If --home or ANT0_HOME is set it must point at the app's data folder (default ~/.local/share/ant0 on Linux, %LOCALAPPDATA%\\Ant0 on Windows)."
                 }
               },
               "required": [
@@ -29951,7 +30367,7 @@
                   "const": "mcp.unauthorized"
                 },
                 "message": {
-                  "const": "local daemon authorization required"
+                  "const": "The Ant0 app did not accept this adapter's credential: restart this MCP server; if it still fails, ask the user to open the Ant0 app."
                 }
               },
               "required": [
@@ -29967,7 +30383,23 @@
                   "const": "mcp.forbidden"
                 },
                 "message": {
-                  "const": "local daemon denied this request"
+                  "const": "The Ant0 app refused this request for this connection or item: do not retry it unchanged; ask the user."
+                }
+              },
+              "required": [
+                "error",
+                "message"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "error": {
+                  "const": "mcp.plan_inactive"
+                },
+                "message": {
+                  "const": "The Ant0 plan is not active (lapsed or over its limits), so this is refused: ask the user to check their plan in the Ant0 app."
                 }
               },
               "required": [
@@ -29983,7 +30415,7 @@
                   "const": "mcp.not_found"
                 },
                 "message": {
-                  "const": "item not found"
+                  "const": "No such profile, proxy, tab or other item: list them first with ant0_profiles_list, ant0_proxies_list or ant0_tabs and use an id from the result."
                 }
               },
               "required": [
@@ -29999,7 +30431,7 @@
                   "const": "mcp.upstream"
                 },
                 "message": {
-                  "const": "local daemon request failed"
+                  "const": "The Ant0 app could not complete this request: check the input and the current state, then retry once; if it fails again, ask the user to check the Ant0 app."
                 }
               },
               "required": [
@@ -30751,7 +31183,7 @@
                   "const": "mcp.arguments"
                 },
                 "message": {
-                  "const": "invalid tool arguments"
+                  "const": "The tool arguments are invalid: check the tool's input schema (names, types, required fields and limits) and retry."
                 }
               },
               "required": [
@@ -30767,7 +31199,7 @@
                   "const": "mcp.unknown_tool"
                 },
                 "message": {
-                  "const": "unknown tool"
+                  "const": "No tool has that name: use a name from the tools list."
                 }
               },
               "required": [
@@ -31125,7 +31557,7 @@
                   "const": "mcp.unavailable"
                 },
                 "message": {
-                  "const": "local daemon unavailable"
+                  "const": "The Ant0 desktop app (its local service) is not running or not reachable: ask the user to open the Ant0 app, then retry. If --home or ANT0_HOME is set it must point at the app's data folder (default ~/.local/share/ant0 on Linux, %LOCALAPPDATA%\\Ant0 on Windows)."
                 }
               },
               "required": [
@@ -31141,7 +31573,7 @@
                   "const": "mcp.unauthorized"
                 },
                 "message": {
-                  "const": "local daemon authorization required"
+                  "const": "The Ant0 app did not accept this adapter's credential: restart this MCP server; if it still fails, ask the user to open the Ant0 app."
                 }
               },
               "required": [
@@ -31157,7 +31589,23 @@
                   "const": "mcp.forbidden"
                 },
                 "message": {
-                  "const": "local daemon denied this request"
+                  "const": "The Ant0 app refused this request for this connection or item: do not retry it unchanged; ask the user."
+                }
+              },
+              "required": [
+                "error",
+                "message"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "error": {
+                  "const": "mcp.plan_inactive"
+                },
+                "message": {
+                  "const": "The Ant0 plan is not active (lapsed or over its limits), so this is refused: ask the user to check their plan in the Ant0 app."
                 }
               },
               "required": [
@@ -31173,7 +31621,7 @@
                   "const": "mcp.not_found"
                 },
                 "message": {
-                  "const": "item not found"
+                  "const": "No such profile, proxy, tab or other item: list them first with ant0_profiles_list, ant0_proxies_list or ant0_tabs and use an id from the result."
                 }
               },
               "required": [
@@ -31189,7 +31637,7 @@
                   "const": "mcp.upstream"
                 },
                 "message": {
-                  "const": "local daemon request failed"
+                  "const": "The Ant0 app could not complete this request: check the input and the current state, then retry once; if it fails again, ask the user to check the Ant0 app."
                 }
               },
               "required": [
@@ -31941,7 +32389,7 @@
                   "const": "mcp.arguments"
                 },
                 "message": {
-                  "const": "invalid tool arguments"
+                  "const": "The tool arguments are invalid: check the tool's input schema (names, types, required fields and limits) and retry."
                 }
               },
               "required": [
@@ -31957,7 +32405,7 @@
                   "const": "mcp.unknown_tool"
                 },
                 "message": {
-                  "const": "unknown tool"
+                  "const": "No tool has that name: use a name from the tools list."
                 }
               },
               "required": [
@@ -32266,7 +32714,7 @@
                   "const": "mcp.unavailable"
                 },
                 "message": {
-                  "const": "local daemon unavailable"
+                  "const": "The Ant0 desktop app (its local service) is not running or not reachable: ask the user to open the Ant0 app, then retry. If --home or ANT0_HOME is set it must point at the app's data folder (default ~/.local/share/ant0 on Linux, %LOCALAPPDATA%\\Ant0 on Windows)."
                 }
               },
               "required": [
@@ -32282,7 +32730,7 @@
                   "const": "mcp.unauthorized"
                 },
                 "message": {
-                  "const": "local daemon authorization required"
+                  "const": "The Ant0 app did not accept this adapter's credential: restart this MCP server; if it still fails, ask the user to open the Ant0 app."
                 }
               },
               "required": [
@@ -32298,7 +32746,23 @@
                   "const": "mcp.forbidden"
                 },
                 "message": {
-                  "const": "local daemon denied this request"
+                  "const": "The Ant0 app refused this request for this connection or item: do not retry it unchanged; ask the user."
+                }
+              },
+              "required": [
+                "error",
+                "message"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "error": {
+                  "const": "mcp.plan_inactive"
+                },
+                "message": {
+                  "const": "The Ant0 plan is not active (lapsed or over its limits), so this is refused: ask the user to check their plan in the Ant0 app."
                 }
               },
               "required": [
@@ -32314,7 +32778,7 @@
                   "const": "mcp.not_found"
                 },
                 "message": {
-                  "const": "item not found"
+                  "const": "No such profile, proxy, tab or other item: list them first with ant0_profiles_list, ant0_proxies_list or ant0_tabs and use an id from the result."
                 }
               },
               "required": [
@@ -32330,7 +32794,7 @@
                   "const": "mcp.upstream"
                 },
                 "message": {
-                  "const": "local daemon request failed"
+                  "const": "The Ant0 app could not complete this request: check the input and the current state, then retry once; if it fails again, ask the user to check the Ant0 app."
                 }
               },
               "required": [
@@ -33082,7 +33546,7 @@
                   "const": "mcp.arguments"
                 },
                 "message": {
-                  "const": "invalid tool arguments"
+                  "const": "The tool arguments are invalid: check the tool's input schema (names, types, required fields and limits) and retry."
                 }
               },
               "required": [
@@ -33098,7 +33562,7 @@
                   "const": "mcp.unknown_tool"
                 },
                 "message": {
-                  "const": "unknown tool"
+                  "const": "No tool has that name: use a name from the tools list."
                 }
               },
               "required": [
@@ -33540,7 +34004,7 @@
                   "const": "mcp.unavailable"
                 },
                 "message": {
-                  "const": "local daemon unavailable"
+                  "const": "The Ant0 desktop app (its local service) is not running or not reachable: ask the user to open the Ant0 app, then retry. If --home or ANT0_HOME is set it must point at the app's data folder (default ~/.local/share/ant0 on Linux, %LOCALAPPDATA%\\Ant0 on Windows)."
                 }
               },
               "required": [
@@ -33556,7 +34020,7 @@
                   "const": "mcp.unauthorized"
                 },
                 "message": {
-                  "const": "local daemon authorization required"
+                  "const": "The Ant0 app did not accept this adapter's credential: restart this MCP server; if it still fails, ask the user to open the Ant0 app."
                 }
               },
               "required": [
@@ -33572,7 +34036,23 @@
                   "const": "mcp.forbidden"
                 },
                 "message": {
-                  "const": "local daemon denied this request"
+                  "const": "The Ant0 app refused this request for this connection or item: do not retry it unchanged; ask the user."
+                }
+              },
+              "required": [
+                "error",
+                "message"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "error": {
+                  "const": "mcp.plan_inactive"
+                },
+                "message": {
+                  "const": "The Ant0 plan is not active (lapsed or over its limits), so this is refused: ask the user to check their plan in the Ant0 app."
                 }
               },
               "required": [
@@ -33588,7 +34068,7 @@
                   "const": "mcp.not_found"
                 },
                 "message": {
-                  "const": "item not found"
+                  "const": "No such profile, proxy, tab or other item: list them first with ant0_profiles_list, ant0_proxies_list or ant0_tabs and use an id from the result."
                 }
               },
               "required": [
@@ -33604,7 +34084,7 @@
                   "const": "mcp.upstream"
                 },
                 "message": {
-                  "const": "local daemon request failed"
+                  "const": "The Ant0 app could not complete this request: check the input and the current state, then retry once; if it fails again, ask the user to check the Ant0 app."
                 }
               },
               "required": [
@@ -34356,7 +34836,7 @@
                   "const": "mcp.arguments"
                 },
                 "message": {
-                  "const": "invalid tool arguments"
+                  "const": "The tool arguments are invalid: check the tool's input schema (names, types, required fields and limits) and retry."
                 }
               },
               "required": [
@@ -34372,7 +34852,7 @@
                   "const": "mcp.unknown_tool"
                 },
                 "message": {
-                  "const": "unknown tool"
+                  "const": "No tool has that name: use a name from the tools list."
                 }
               },
               "required": [
@@ -34698,7 +35178,7 @@
                   "const": "mcp.unavailable"
                 },
                 "message": {
-                  "const": "local daemon unavailable"
+                  "const": "The Ant0 desktop app (its local service) is not running or not reachable: ask the user to open the Ant0 app, then retry. If --home or ANT0_HOME is set it must point at the app's data folder (default ~/.local/share/ant0 on Linux, %LOCALAPPDATA%\\Ant0 on Windows)."
                 }
               },
               "required": [
@@ -34714,7 +35194,7 @@
                   "const": "mcp.unauthorized"
                 },
                 "message": {
-                  "const": "local daemon authorization required"
+                  "const": "The Ant0 app did not accept this adapter's credential: restart this MCP server; if it still fails, ask the user to open the Ant0 app."
                 }
               },
               "required": [
@@ -34730,7 +35210,23 @@
                   "const": "mcp.forbidden"
                 },
                 "message": {
-                  "const": "local daemon denied this request"
+                  "const": "The Ant0 app refused this request for this connection or item: do not retry it unchanged; ask the user."
+                }
+              },
+              "required": [
+                "error",
+                "message"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "error": {
+                  "const": "mcp.plan_inactive"
+                },
+                "message": {
+                  "const": "The Ant0 plan is not active (lapsed or over its limits), so this is refused: ask the user to check their plan in the Ant0 app."
                 }
               },
               "required": [
@@ -34746,7 +35242,7 @@
                   "const": "mcp.not_found"
                 },
                 "message": {
-                  "const": "item not found"
+                  "const": "No such profile, proxy, tab or other item: list them first with ant0_profiles_list, ant0_proxies_list or ant0_tabs and use an id from the result."
                 }
               },
               "required": [
@@ -34762,7 +35258,7 @@
                   "const": "mcp.upstream"
                 },
                 "message": {
-                  "const": "local daemon request failed"
+                  "const": "The Ant0 app could not complete this request: check the input and the current state, then retry once; if it fails again, ask the user to check the Ant0 app."
                 }
               },
               "required": [
@@ -35514,7 +36010,7 @@
                   "const": "mcp.arguments"
                 },
                 "message": {
-                  "const": "invalid tool arguments"
+                  "const": "The tool arguments are invalid: check the tool's input schema (names, types, required fields and limits) and retry."
                 }
               },
               "required": [
@@ -35530,7 +36026,7 @@
                   "const": "mcp.unknown_tool"
                 },
                 "message": {
-                  "const": "unknown tool"
+                  "const": "No tool has that name: use a name from the tools list."
                 }
               },
               "required": [
@@ -35831,7 +36327,7 @@
                   "const": "mcp.unavailable"
                 },
                 "message": {
-                  "const": "local daemon unavailable"
+                  "const": "The Ant0 desktop app (its local service) is not running or not reachable: ask the user to open the Ant0 app, then retry. If --home or ANT0_HOME is set it must point at the app's data folder (default ~/.local/share/ant0 on Linux, %LOCALAPPDATA%\\Ant0 on Windows)."
                 }
               },
               "required": [
@@ -35847,7 +36343,7 @@
                   "const": "mcp.unauthorized"
                 },
                 "message": {
-                  "const": "local daemon authorization required"
+                  "const": "The Ant0 app did not accept this adapter's credential: restart this MCP server; if it still fails, ask the user to open the Ant0 app."
                 }
               },
               "required": [
@@ -35863,7 +36359,23 @@
                   "const": "mcp.forbidden"
                 },
                 "message": {
-                  "const": "local daemon denied this request"
+                  "const": "The Ant0 app refused this request for this connection or item: do not retry it unchanged; ask the user."
+                }
+              },
+              "required": [
+                "error",
+                "message"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "error": {
+                  "const": "mcp.plan_inactive"
+                },
+                "message": {
+                  "const": "The Ant0 plan is not active (lapsed or over its limits), so this is refused: ask the user to check their plan in the Ant0 app."
                 }
               },
               "required": [
@@ -35879,7 +36391,7 @@
                   "const": "mcp.not_found"
                 },
                 "message": {
-                  "const": "item not found"
+                  "const": "No such profile, proxy, tab or other item: list them first with ant0_profiles_list, ant0_proxies_list or ant0_tabs and use an id from the result."
                 }
               },
               "required": [
@@ -35895,7 +36407,7 @@
                   "const": "mcp.upstream"
                 },
                 "message": {
-                  "const": "local daemon request failed"
+                  "const": "The Ant0 app could not complete this request: check the input and the current state, then retry once; if it fails again, ask the user to check the Ant0 app."
                 }
               },
               "required": [
@@ -36647,7 +37159,7 @@
                   "const": "mcp.arguments"
                 },
                 "message": {
-                  "const": "invalid tool arguments"
+                  "const": "The tool arguments are invalid: check the tool's input schema (names, types, required fields and limits) and retry."
                 }
               },
               "required": [
@@ -36663,7 +37175,7 @@
                   "const": "mcp.unknown_tool"
                 },
                 "message": {
-                  "const": "unknown tool"
+                  "const": "No tool has that name: use a name from the tools list."
                 }
               },
               "required": [
@@ -37014,7 +37526,7 @@
                   "const": "mcp.unavailable"
                 },
                 "message": {
-                  "const": "local daemon unavailable"
+                  "const": "The Ant0 desktop app (its local service) is not running or not reachable: ask the user to open the Ant0 app, then retry. If --home or ANT0_HOME is set it must point at the app's data folder (default ~/.local/share/ant0 on Linux, %LOCALAPPDATA%\\Ant0 on Windows)."
                 }
               },
               "required": [
@@ -37030,7 +37542,7 @@
                   "const": "mcp.unauthorized"
                 },
                 "message": {
-                  "const": "local daemon authorization required"
+                  "const": "The Ant0 app did not accept this adapter's credential: restart this MCP server; if it still fails, ask the user to open the Ant0 app."
                 }
               },
               "required": [
@@ -37046,7 +37558,23 @@
                   "const": "mcp.forbidden"
                 },
                 "message": {
-                  "const": "local daemon denied this request"
+                  "const": "The Ant0 app refused this request for this connection or item: do not retry it unchanged; ask the user."
+                }
+              },
+              "required": [
+                "error",
+                "message"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "error": {
+                  "const": "mcp.plan_inactive"
+                },
+                "message": {
+                  "const": "The Ant0 plan is not active (lapsed or over its limits), so this is refused: ask the user to check their plan in the Ant0 app."
                 }
               },
               "required": [
@@ -37062,7 +37590,7 @@
                   "const": "mcp.not_found"
                 },
                 "message": {
-                  "const": "item not found"
+                  "const": "No such profile, proxy, tab or other item: list them first with ant0_profiles_list, ant0_proxies_list or ant0_tabs and use an id from the result."
                 }
               },
               "required": [
@@ -37078,7 +37606,7 @@
                   "const": "mcp.upstream"
                 },
                 "message": {
-                  "const": "local daemon request failed"
+                  "const": "The Ant0 app could not complete this request: check the input and the current state, then retry once; if it fails again, ask the user to check the Ant0 app."
                 }
               },
               "required": [
@@ -37830,7 +38358,7 @@
                   "const": "mcp.arguments"
                 },
                 "message": {
-                  "const": "invalid tool arguments"
+                  "const": "The tool arguments are invalid: check the tool's input schema (names, types, required fields and limits) and retry."
                 }
               },
               "required": [
@@ -37846,7 +38374,7 @@
                   "const": "mcp.unknown_tool"
                 },
                 "message": {
-                  "const": "unknown tool"
+                  "const": "No tool has that name: use a name from the tools list."
                 }
               },
               "required": [
@@ -38169,7 +38697,7 @@
                   "const": "mcp.unavailable"
                 },
                 "message": {
-                  "const": "local daemon unavailable"
+                  "const": "The Ant0 desktop app (its local service) is not running or not reachable: ask the user to open the Ant0 app, then retry. If --home or ANT0_HOME is set it must point at the app's data folder (default ~/.local/share/ant0 on Linux, %LOCALAPPDATA%\\Ant0 on Windows)."
                 }
               },
               "required": [
@@ -38185,7 +38713,7 @@
                   "const": "mcp.unauthorized"
                 },
                 "message": {
-                  "const": "local daemon authorization required"
+                  "const": "The Ant0 app did not accept this adapter's credential: restart this MCP server; if it still fails, ask the user to open the Ant0 app."
                 }
               },
               "required": [
@@ -38201,7 +38729,23 @@
                   "const": "mcp.forbidden"
                 },
                 "message": {
-                  "const": "local daemon denied this request"
+                  "const": "The Ant0 app refused this request for this connection or item: do not retry it unchanged; ask the user."
+                }
+              },
+              "required": [
+                "error",
+                "message"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "error": {
+                  "const": "mcp.plan_inactive"
+                },
+                "message": {
+                  "const": "The Ant0 plan is not active (lapsed or over its limits), so this is refused: ask the user to check their plan in the Ant0 app."
                 }
               },
               "required": [
@@ -38217,7 +38761,7 @@
                   "const": "mcp.not_found"
                 },
                 "message": {
-                  "const": "item not found"
+                  "const": "No such profile, proxy, tab or other item: list them first with ant0_profiles_list, ant0_proxies_list or ant0_tabs and use an id from the result."
                 }
               },
               "required": [
@@ -38233,7 +38777,7 @@
                   "const": "mcp.upstream"
                 },
                 "message": {
-                  "const": "local daemon request failed"
+                  "const": "The Ant0 app could not complete this request: check the input and the current state, then retry once; if it fails again, ask the user to check the Ant0 app."
                 }
               },
               "required": [
@@ -38985,7 +39529,7 @@
                   "const": "mcp.arguments"
                 },
                 "message": {
-                  "const": "invalid tool arguments"
+                  "const": "The tool arguments are invalid: check the tool's input schema (names, types, required fields and limits) and retry."
                 }
               },
               "required": [
@@ -39001,7 +39545,7 @@
                   "const": "mcp.unknown_tool"
                 },
                 "message": {
-                  "const": "unknown tool"
+                  "const": "No tool has that name: use a name from the tools list."
                 }
               },
               "required": [
@@ -39355,7 +39899,7 @@
                   "const": "mcp.unavailable"
                 },
                 "message": {
-                  "const": "local daemon unavailable"
+                  "const": "The Ant0 desktop app (its local service) is not running or not reachable: ask the user to open the Ant0 app, then retry. If --home or ANT0_HOME is set it must point at the app's data folder (default ~/.local/share/ant0 on Linux, %LOCALAPPDATA%\\Ant0 on Windows)."
                 }
               },
               "required": [
@@ -39371,7 +39915,7 @@
                   "const": "mcp.unauthorized"
                 },
                 "message": {
-                  "const": "local daemon authorization required"
+                  "const": "The Ant0 app did not accept this adapter's credential: restart this MCP server; if it still fails, ask the user to open the Ant0 app."
                 }
               },
               "required": [
@@ -39387,7 +39931,23 @@
                   "const": "mcp.forbidden"
                 },
                 "message": {
-                  "const": "local daemon denied this request"
+                  "const": "The Ant0 app refused this request for this connection or item: do not retry it unchanged; ask the user."
+                }
+              },
+              "required": [
+                "error",
+                "message"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "error": {
+                  "const": "mcp.plan_inactive"
+                },
+                "message": {
+                  "const": "The Ant0 plan is not active (lapsed or over its limits), so this is refused: ask the user to check their plan in the Ant0 app."
                 }
               },
               "required": [
@@ -39403,7 +39963,7 @@
                   "const": "mcp.not_found"
                 },
                 "message": {
-                  "const": "item not found"
+                  "const": "No such profile, proxy, tab or other item: list them first with ant0_profiles_list, ant0_proxies_list or ant0_tabs and use an id from the result."
                 }
               },
               "required": [
@@ -39419,7 +39979,7 @@
                   "const": "mcp.upstream"
                 },
                 "message": {
-                  "const": "local daemon request failed"
+                  "const": "The Ant0 app could not complete this request: check the input and the current state, then retry once; if it fails again, ask the user to check the Ant0 app."
                 }
               },
               "required": [
@@ -40171,7 +40731,7 @@
                   "const": "mcp.arguments"
                 },
                 "message": {
-                  "const": "invalid tool arguments"
+                  "const": "The tool arguments are invalid: check the tool's input schema (names, types, required fields and limits) and retry."
                 }
               },
               "required": [
@@ -40187,7 +40747,7 @@
                   "const": "mcp.unknown_tool"
                 },
                 "message": {
-                  "const": "unknown tool"
+                  "const": "No tool has that name: use a name from the tools list."
                 }
               },
               "required": [
@@ -40553,7 +41113,7 @@
                   "const": "mcp.unavailable"
                 },
                 "message": {
-                  "const": "local daemon unavailable"
+                  "const": "The Ant0 desktop app (its local service) is not running or not reachable: ask the user to open the Ant0 app, then retry. If --home or ANT0_HOME is set it must point at the app's data folder (default ~/.local/share/ant0 on Linux, %LOCALAPPDATA%\\Ant0 on Windows)."
                 }
               },
               "required": [
@@ -40569,7 +41129,7 @@
                   "const": "mcp.unauthorized"
                 },
                 "message": {
-                  "const": "local daemon authorization required"
+                  "const": "The Ant0 app did not accept this adapter's credential: restart this MCP server; if it still fails, ask the user to open the Ant0 app."
                 }
               },
               "required": [
@@ -40585,7 +41145,23 @@
                   "const": "mcp.forbidden"
                 },
                 "message": {
-                  "const": "local daemon denied this request"
+                  "const": "The Ant0 app refused this request for this connection or item: do not retry it unchanged; ask the user."
+                }
+              },
+              "required": [
+                "error",
+                "message"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "error": {
+                  "const": "mcp.plan_inactive"
+                },
+                "message": {
+                  "const": "The Ant0 plan is not active (lapsed or over its limits), so this is refused: ask the user to check their plan in the Ant0 app."
                 }
               },
               "required": [
@@ -40601,7 +41177,7 @@
                   "const": "mcp.not_found"
                 },
                 "message": {
-                  "const": "item not found"
+                  "const": "No such profile, proxy, tab or other item: list them first with ant0_profiles_list, ant0_proxies_list or ant0_tabs and use an id from the result."
                 }
               },
               "required": [
@@ -40617,7 +41193,7 @@
                   "const": "mcp.upstream"
                 },
                 "message": {
-                  "const": "local daemon request failed"
+                  "const": "The Ant0 app could not complete this request: check the input and the current state, then retry once; if it fails again, ask the user to check the Ant0 app."
                 }
               },
               "required": [
@@ -41369,7 +41945,7 @@
                   "const": "mcp.arguments"
                 },
                 "message": {
-                  "const": "invalid tool arguments"
+                  "const": "The tool arguments are invalid: check the tool's input schema (names, types, required fields and limits) and retry."
                 }
               },
               "required": [
@@ -41385,7 +41961,7 @@
                   "const": "mcp.unknown_tool"
                 },
                 "message": {
-                  "const": "unknown tool"
+                  "const": "No tool has that name: use a name from the tools list."
                 }
               },
               "required": [
@@ -41643,7 +42219,7 @@
                   "const": "mcp.unavailable"
                 },
                 "message": {
-                  "const": "local daemon unavailable"
+                  "const": "The Ant0 desktop app (its local service) is not running or not reachable: ask the user to open the Ant0 app, then retry. If --home or ANT0_HOME is set it must point at the app's data folder (default ~/.local/share/ant0 on Linux, %LOCALAPPDATA%\\Ant0 on Windows)."
                 }
               },
               "required": [
@@ -41659,7 +42235,7 @@
                   "const": "mcp.unauthorized"
                 },
                 "message": {
-                  "const": "local daemon authorization required"
+                  "const": "The Ant0 app did not accept this adapter's credential: restart this MCP server; if it still fails, ask the user to open the Ant0 app."
                 }
               },
               "required": [
@@ -41675,7 +42251,23 @@
                   "const": "mcp.forbidden"
                 },
                 "message": {
-                  "const": "local daemon denied this request"
+                  "const": "The Ant0 app refused this request for this connection or item: do not retry it unchanged; ask the user."
+                }
+              },
+              "required": [
+                "error",
+                "message"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "error": {
+                  "const": "mcp.plan_inactive"
+                },
+                "message": {
+                  "const": "The Ant0 plan is not active (lapsed or over its limits), so this is refused: ask the user to check their plan in the Ant0 app."
                 }
               },
               "required": [
@@ -41691,7 +42283,7 @@
                   "const": "mcp.not_found"
                 },
                 "message": {
-                  "const": "item not found"
+                  "const": "No such profile, proxy, tab or other item: list them first with ant0_profiles_list, ant0_proxies_list or ant0_tabs and use an id from the result."
                 }
               },
               "required": [
@@ -41707,7 +42299,7 @@
                   "const": "mcp.upstream"
                 },
                 "message": {
-                  "const": "local daemon request failed"
+                  "const": "The Ant0 app could not complete this request: check the input and the current state, then retry once; if it fails again, ask the user to check the Ant0 app."
                 }
               },
               "required": [
@@ -42459,7 +43051,7 @@
                   "const": "mcp.arguments"
                 },
                 "message": {
-                  "const": "invalid tool arguments"
+                  "const": "The tool arguments are invalid: check the tool's input schema (names, types, required fields and limits) and retry."
                 }
               },
               "required": [
@@ -42475,7 +43067,7 @@
                   "const": "mcp.unknown_tool"
                 },
                 "message": {
-                  "const": "unknown tool"
+                  "const": "No tool has that name: use a name from the tools list."
                 }
               },
               "required": [
@@ -42728,7 +43320,7 @@
                   "const": "mcp.unavailable"
                 },
                 "message": {
-                  "const": "local daemon unavailable"
+                  "const": "The Ant0 desktop app (its local service) is not running or not reachable: ask the user to open the Ant0 app, then retry. If --home or ANT0_HOME is set it must point at the app's data folder (default ~/.local/share/ant0 on Linux, %LOCALAPPDATA%\\Ant0 on Windows)."
                 }
               },
               "required": [
@@ -42744,7 +43336,7 @@
                   "const": "mcp.unauthorized"
                 },
                 "message": {
-                  "const": "local daemon authorization required"
+                  "const": "The Ant0 app did not accept this adapter's credential: restart this MCP server; if it still fails, ask the user to open the Ant0 app."
                 }
               },
               "required": [
@@ -42760,7 +43352,23 @@
                   "const": "mcp.forbidden"
                 },
                 "message": {
-                  "const": "local daemon denied this request"
+                  "const": "The Ant0 app refused this request for this connection or item: do not retry it unchanged; ask the user."
+                }
+              },
+              "required": [
+                "error",
+                "message"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "error": {
+                  "const": "mcp.plan_inactive"
+                },
+                "message": {
+                  "const": "The Ant0 plan is not active (lapsed or over its limits), so this is refused: ask the user to check their plan in the Ant0 app."
                 }
               },
               "required": [
@@ -42776,7 +43384,7 @@
                   "const": "mcp.not_found"
                 },
                 "message": {
-                  "const": "item not found"
+                  "const": "No such profile, proxy, tab or other item: list them first with ant0_profiles_list, ant0_proxies_list or ant0_tabs and use an id from the result."
                 }
               },
               "required": [
@@ -42792,7 +43400,7 @@
                   "const": "mcp.upstream"
                 },
                 "message": {
-                  "const": "local daemon request failed"
+                  "const": "The Ant0 app could not complete this request: check the input and the current state, then retry once; if it fails again, ask the user to check the Ant0 app."
                 }
               },
               "required": [
@@ -43544,7 +44152,7 @@
                   "const": "mcp.arguments"
                 },
                 "message": {
-                  "const": "invalid tool arguments"
+                  "const": "The tool arguments are invalid: check the tool's input schema (names, types, required fields and limits) and retry."
                 }
               },
               "required": [
@@ -43560,7 +44168,7 @@
                   "const": "mcp.unknown_tool"
                 },
                 "message": {
-                  "const": "unknown tool"
+                  "const": "No tool has that name: use a name from the tools list."
                 }
               },
               "required": [

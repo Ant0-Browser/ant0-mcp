@@ -1,4 +1,6 @@
-import { rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { daemonClient, requestTimeoutMs } from "../src/daemon.js";
@@ -291,6 +293,64 @@ describe("operational MCP tools", () => {
     expect(daemon.requests.map(({ method, url }) => [method, url])).toEqual([
       ["POST", `/v1/profiles/${ID}/run`],
     ]);
+  });
+
+  it("reports a refused connection as unavailable, never indeterminate, even for run and stop", async () => {
+    const free = createServer();
+    await new Promise<void>((resolve) => free.listen(0, "127.0.0.1", resolve));
+    const port = (free.address() as { port: number }).port;
+    await new Promise<void>((resolve) => free.close(() => resolve()));
+    const home = mkdtempSync(join(tmpdir(), "ant0-mcp-"));
+    cleanups.push(async () => rmSync(home, { recursive: true, force: true }));
+    writeFileSync(
+      join(home, "ant0d.pid"),
+      JSON.stringify({ pid: process.pid, host: "127.0.0.1", port }),
+    );
+    writeFileSync(join(home, "ant0d.token"), "test-local-bearer-not-cloud\n", { mode: 0o600 });
+    const sdk = await sdkClient(home);
+    cleanups.push(sdk.close);
+    for (const name of ["ant0_profile_run", "ant0_profile_stop", "ant0_profiles_list"]) {
+      const result = await sdk.client.callTool({
+        name,
+        arguments: name === "ant0_profiles_list" ? {} : { id: ID },
+      });
+      expect(result.isError).toBe(true);
+      expect(result.structuredContent).toEqual({
+        error: "mcp.unavailable",
+        message: expect.stringContaining("ask the user to open the Ant0 app"),
+      });
+    }
+  });
+
+  it.each([
+    ["workspace.lapsed", "mcp.plan_inactive"],
+    ["licence.profile_limit", "mcp.plan_inactive"],
+    ["engine.grant_denied", "mcp.plan_inactive"],
+    ["licence.required", "mcp.forbidden"],
+    ["something.else", "mcp.forbidden"],
+  ])("maps a 403 %s to %s without leaking daemon text", async (code, error) => {
+    const daemon = await mockDaemon((_req, res) => {
+      res.writeHead(403, { "content-type": "application/json" });
+      res.end(JSON.stringify({ error: code, message: SECRET }));
+    });
+    cleanups.push(daemon.close);
+    const sdk = await sdkClient(daemon.home);
+    cleanups.push(sdk.close);
+    const result = await sdk.client.callTool({ name: "ant0_profile_run", arguments: { id: ID } });
+    expect(result.isError).toBe(true);
+    expect(result.structuredContent).toMatchObject({ error });
+    if (error === "mcp.plan_inactive")
+      expect(JSON.stringify(result)).toContain("check their plan in the Ant0 app");
+    expect(JSON.stringify(result)).not.toContain(SECRET);
+  });
+
+  it("reports the package version as serverInfo.version", async () => {
+    const daemon = await mockDaemon();
+    cleanups.push(daemon.close);
+    const sdk = await sdkClient(daemon.home);
+    cleanups.push(sdk.close);
+    const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+    expect(sdk.client.getServerVersion()).toMatchObject({ name: "ant0", version: pkg.version });
   });
 
   it("keeps CDP start and bulk paths out of the MCP transport while the CLI keeps them", async () => {

@@ -460,7 +460,7 @@ export interface paths {
     };
     /**
      * Profile manifest plus runtime
-     * @description `id` is the profile UUID or its exact name. `runtime` is the live session or null; `deleted_at` is set while in the trash; `platform` as in the list summaries. Non-null sessions require fresh cloud owner/manager/operator membership and exact mapped remote-profile/folder visibility. Starter or missing permission returns 403 `team.forbidden`; offline, malformed or incomplete evidence fails closed (503), and rate limits return 429. Authorization has a ten-second/100-page per-profile budget, without cached-role or offline-grace fallback. Session/workspace or mapping changes return 409 `licence.session_changed` / `sync.conflict`; browser replacement or changed launch/endpoint fields return 409 `sync.conflict`. Missing authorization infrastructure returns 503 `sync.store_unavailable` even for empty/stopped reads, before profile resolution. Stopped profiles and unmapped sessions need no cloud calls. These reads connect to no CDP socket and perform no browser or profile mutation.
+     * @description `id` is the profile UUID or its exact name. `runtime` is the live session or null; `deleted_at` is set while in the trash; `platform` as in the list summaries; `persona_platform` is the OS of the saved identity (what `overrides.platform` must equal to start), null when none. Non-null sessions require fresh cloud owner/manager/operator membership and exact mapped remote-profile/folder visibility. Starter or missing permission returns 403 `team.forbidden`; offline, malformed or incomplete evidence fails closed (503), and rate limits return 429. Authorization has a ten-second/100-page per-profile budget, without cached-role or offline-grace fallback. Session/workspace or mapping changes return 409 `licence.session_changed` / `sync.conflict`; browser replacement or changed launch/endpoint fields return 409 `sync.conflict`. Missing authorization infrastructure returns 503 `sync.store_unavailable` even for empty/stopped reads, before profile resolution. Stopped profiles and unmapped sessions need no cloud calls. These reads connect to no CDP socket and perform no browser or profile mutation.
      */
     get: {
       parameters: {
@@ -6747,6 +6747,11 @@ export interface components {
        * @enum {null|string}
        */
       platform: "windows" | "linux" | "macos" | "android" | null;
+      /**
+       * @description OS of the profile's saved identity, read from disk without generating one (any persona format): the value `overrides.platform` must equal for the profile to start. null for a native identity or one not saved yet.
+       * @enum {null|string}
+       */
+      persona_platform: "windows" | "linux" | "macos" | "android" | null;
       local_folder_id: string | null;
     };
     /**

@@ -5,11 +5,18 @@ const MESSAGES = {
   configuration: "invalid local daemon configuration",
   token_file:
     "the local daemon token file is not private; the path and the fix are in the error output of ant0 mcp serve",
-  unavailable: "local daemon unavailable",
-  unauthorized: "local daemon authorization required",
-  forbidden: "local daemon denied this request",
-  not_found: "item not found",
-  upstream: "local daemon request failed",
+  unavailable:
+    "The Ant0 desktop app (its local service) is not running or not reachable: ask the user to open the Ant0 app, then retry. If --home or ANT0_HOME is set it must point at the app's data folder (default ~/.local/share/ant0 on Linux, %LOCALAPPDATA%\\Ant0 on Windows).",
+  unauthorized:
+    "The Ant0 app did not accept this adapter's credential: restart this MCP server; if it still fails, ask the user to open the Ant0 app.",
+  forbidden:
+    "The Ant0 app refused this request for this connection or item: do not retry it unchanged; ask the user.",
+  plan_inactive:
+    "The Ant0 plan is not active (lapsed or over its limits), so this is refused: ask the user to check their plan in the Ant0 app.",
+  not_found:
+    "No such profile, proxy, tab or other item: list them first with ant0_profiles_list, ant0_proxies_list or ant0_tabs and use an id from the result.",
+  upstream:
+    "The Ant0 app could not complete this request: check the input and the current state, then retry once; if it fails again, ask the user to check the Ant0 app.",
   response: "invalid local daemon response",
   body_limit: "local daemon response exceeds limit",
   result_limit: "tool result exceeds limit; request fewer items",
@@ -75,8 +82,9 @@ const MESSAGES = {
   frame_target: "The key would land on a frame: pass the ref of an element inside the frame.",
   rules_unreadable:
     "The profile's rules cannot be read, so page actions are refused: ask the user to check them in the Ant0 app.",
-  arguments: "invalid tool arguments",
-  unknown_tool: "unknown tool",
+  arguments:
+    "The tool arguments are invalid: check the tool's input schema (names, types, required fields and limits) and retry.",
+  unknown_tool: "No tool has that name: use a name from the tools list.",
   busy: "too many concurrent calls",
   frame: "invalid MCP input frame",
   frame_limit: "MCP input frame exceeds limit",
